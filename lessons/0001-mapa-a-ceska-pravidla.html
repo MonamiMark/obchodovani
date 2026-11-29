@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lekce 1 – Mapa a česká pravidla</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<p class="sub">Lekce 1 · cca 10 minut</p>
+<h1>Mapa: tři role AI a česká pravidla hry</h1>
+<p class="sub">Cíl: po lekci víš, kudy půjde tvoje první zkouška, a umíš spočítat, kdy se v ČR z prodeje akcií platí daň.</p>
+
+<div class="warn">Výuka, ne investiční poradenství. Žádná strategie nezaručuje zisk. Do reálných peněz jdeš až po paper tradingu a vlastním rozhodnutí.</div>
+
+<h2>1. Tři role, které může AI hrát</h2>
+<table>
+<tr><th>Role</th><th>Co AI dělá</th><th>Riziko</th><th>Pro tebe</th></tr>
+<tr><td><b>Analytik</b></td><td>Čte zprávy a výkazy, shrnuje, třídí.</td><td>Halucinace; nic neověřuje.</td><td>Užitečné jako doplněk.</td></tr>
+<tr><td><b>Autor strategie</b></td><td>Pomůže napsat pravidla a kód pro backtest.</td><td>Overfitting – pravidla „sedí" na minulost.</td><td><b>Začni tady.</b> Umíš Python, jde to hned.</td></tr>
+<tr><td><b>Autonomní bot</b></td><td>Sám posílá příkazy přes API brokera.</td><td>Chyba v kódu = reálné ztráty.</td><td>Až na konec, nejdřív paper.</td></tr>
+</table>
+<p>Doporučená cesta: <b>autor strategie → paper trading → (volitelně) pár tisíc Kč v reálu</b>. Každý krok má levnou a rychlou zpětnou vazbu.</p>
+
+<h2>2. Nepřítel číslo jedna: overfitting</h2>
+<p>Když ladíš parametry na stejných datech, na kterých strategii hodnotíš, vždycky najdeš něco, co „funguje". Obrana: testuj na datech, která jsi při ladění neviděl(a) (out-of-sample, walk-forward) a srovnávej s jednoduchým <b>nákupem a držením indexu</b>. Zdroje o backtestingu jsou v <a href="../RESOURCES.md">RESOURCES.md</a>; nástroj, který použijeme, je <a href="https://vectorbt.dev/getting-started/resources/">vectorbt</a>.</p>
+
+<h2>3. Česká pravidla: daně rozhodují o strategii</h2>
+<p>Pro akcie a ETF fyzických osob platí dvě <i>alternativní</i> osvobozeniny (<a href="https://money.cz/novinky-a-tipy/dane/osvobozeni-prijmu-z-prodeje-cennych-papiru-a-obchodnich-podilu-v-roce-2025/">money.cz</a>, <a href="https://www.e15.cz/zdaneni-akcii-dividend-danove-priznani-2026">e15</a>):</p>
+<ul>
+<li><b>Časový test:</b> mezi nákupem a prodejem uplynuly aspoň 3 roky → bez daně.</li>
+<li><b>Hodnotový test:</b> součet <i>příjmů</i> (ne zisků!) z prodeje cenných papírů za rok ≤ 100 000 Kč → bez daně.</li>
+<li>Jinak se zisk zdaní jako ostatní příjem (15 %, u vyšších příjmů 23 %).</li>
+</ul>
+<div class="note"><b>Důsledek pro AI strategie:</b> často obchodující bot s obratem nad 100 000 Kč ročně platí daň z každého zisku, zatímco držení 3+ roky je osvobozené. Strategie s nízkým obratem mají v ČR skrytou výhodu. Při kapitálu do 10 000 Kč tě hodnotový limit zatím téměř jistě chrání – ale při opakovaném přeobchodování se obrat sčítá rychle. Detaily vždy ověř na finančním úřadě; zdroje se v drobnostech liší.</div>
+
+<h2>4. Zkouška (vybavování z paměti)</h2>
+<div class="quiz" data-src="#quiz-data"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"Prodáš akcie se ziskem po 8 měsících držení. Tvé příjmy z prodejů za celý rok jsou 60 000 Kč. Jak je to s daní?","a":["Příjem je osvobozen, limit 100 000 Kč není překročen.","Zisk se zdaní, protože nebyly splněny tři roky držení.","Zdaní se jen část příjmu, která přesahuje 50 000 Kč.","Osvobození platí jen, pokud zisk nepřesáhne 100 000 Kč."],"c":0,"why":"Hodnotový test se počítá z příjmů z prodeje, ne ze zisku, a časový test je jen alternativa."},
+{"q":"Prodáš akcie za 250 000 Kč (nákup 200 000 Kč) po 14 měsících a jiné prodeje nemáš. Co platí?","a":["Příjem nad 100 000 Kč a držení pod 3 roky, zisk se daní.","Osvobozeno, protože zisk 50 000 Kč je pod limitem.","Osvobozeno, protože držení trvalo více než jeden rok.","Daní se celých 250 000 Kč, ne jen samotný zisk."],"c":0,"why":"Příjem 250 000 Kč přesahuje limit a 14 měsíců není 3 roky; daní se zisk 50 000 Kč."},
+{"q":"Backtest ukazuje 40 % ročně na letech 2015–2025, na kterých jsi ladil parametry. Co z toho plyne?","a":["Výsledek je zkreslený, nutný test na nevidených datech.","Strategie je ověřená a můžeš ji nasadit v reálu.","Stačí přidat další parametry, aby výnos ještě vzrostl.","Výsledek platí, pokud použiješ aspoň deset let dat."],"c":0,"why":"Ladění a hodnocení na stejných datech je klasický overfitting."},
+{"q":"Tvá strategie vydělala 8 % ročně. Jaké je správné srovnání?","a":["S výnosem prostého nákupu a držení širokého indexu.","S výnosem spořicího účtu u tvé banky.","S výnosem nejlepší akcie z tvého portfolia.","S výnosem strategie, kterou jsi testoval(a) minule."],"c":0,"why":"Benchmark je levná alternativa, které bys jinak využil(a) – pasivní index; jinak nevíš, zda strategie něco přidává."}
+]</script>
+<script src="../assets/quiz.js"></script>
+
+<h2>5. Číst dál</h2>
+<p>Primární zdroj k další lekci: <a href="https://github.com/ib-api-reloaded/ib_async">ib_async README</a> (Python ↔ Interactive Brokers, paper port 7497). Shrnutí k opakování: <a href="../reference/ceske-dane-z-akcii.html">tahák: české daně z akcií</a>.</p>
+<p><b>Příště (lekce 2):</b> vybereme brokera dostupného z ČR s paper účtem a stáhneš prvním skriptem historická data.</p>
+
+<footer>Jsem tvůj učitel – ptej se mě na cokoli nejasného, třeba „spočítej mi daň u tohoto scénáře" nebo „proč zrovna benchmark?".</footer>
+</main></body></html>

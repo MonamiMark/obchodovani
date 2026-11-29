@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lekce 8 – Momentum a rozhodnutí o reálných penězích</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<p class="sub">Lekce 8 · cca 30 minut · navazuje na <a href="0007-kratkodoba-strategie-naklady-dan.html">lekci 7</a> a <a href="0006-pandas-minimum.html">6</a></p>
+<h1>Momentum: vybírat vítěze mezi ETF. A stojí to už za reálné peníze?</h1>
+<p class="sub">Cíl: otestuješ nápad se silnější oporou ve výzkumu a projdeš si rozhodnutí podle <a href="../reference/rozhodnuti-realne-penize.html">kontrolního seznamu</a>.</p>
+
+<div class="warn">Výuka, ne investiční poradenství. Rozhodnutí o penězích je tvoje.</div>
+
+<div class="warn"><b>Doplnění, které v dřívějších lekcích chybělo:</b> SPY, QQQ a další americké ETF si drobný investor v EU u brokera obvykle <b>nekoupí</b>, protože k nim chybí sdělení klíčových informací podle nařízení PRIIPs (<a href="https://www.justetf.com/news/etf/us-domiciled-etfs.html">justETF</a>, <a href="https://www.cnb.cz/cs/dohled-financni-trh/legislativni-zakladna/stanoviska-k-regulaci-financniho-trhu/RS2018-12">ČNB</a>). Dobré jsou na backtest a paper účet. Pro reálný nákup se hledá evropská (<b>UCITS</b>) obdoba, která má jinou cenu, měnu, poplatky i historii. Pravidla u svého brokera ověř.</div>
+
+<h2>1. Nápad a co o něm říká výzkum</h2>
+<p><b>Momentum</b>: co v poslední době rostlo víc než ostatní, to nějakou dobu pokračuje. Dvě podoby: <b>relativní</b> (koupím nejlepší z výběru) a <b>absolutní</b> (koupím jen to, co samo rostlo).</p>
+<ul>
+<li>Jegadeesh a Titman (1993, <i>Journal of Finance</i>) jsou klasická práce o strategii „kupuj vítěze, prodávej poražené" u akcií.</li>
+<li><a href="https://papers.ssrn.com/abstract=2089463">Moskowitz, Ooi, Pedersen (2012) – Time Series Momentum</a> popisují absolutní momentum na futures. <b>Doporučené čtení.</b></li>
+<li>Pochybnosti: Huang a kol. (2020, <i>JFE</i>, „Time-series momentum: Is it there?") považují důkazy za slabé.</li>
+<li>Riziko: momentum má občas prudké ztráty (<a href="https://www.nber.org/papers/w20439">Daniel a Moskowitz – Momentum Crashes</a>).</li>
+<li>Zveřejněné výhody na trhu často slábnou (<a href="https://www.gwern.net/doc/economics/2016-mclean.pdf">McLean a Pontiff</a>).</li>
+</ul>
+<p>Tyto studie pracují s jinými trhy a často i s krátkými pozicemi. My zkoušíme jen jednoduchou verzi: nákup a hotovost.</p>
+
+<h2>2. Nové řádky pandas na malých číslech</h2>
+<p>Dvě ETF, ceny na konci měsíce. Skript: <a href="../code/08_momentum_priklad.py"><code>code/08_momentum_priklad.py</code></a>.</p>
+<table>
+<tr><th>Měsíc</th><th>Cena A / B</th><th>skore A / B</th><th>Vybráno</th><th>Držím (w)</th><th>obrat</th><th>Výnos po nákladu</th></tr>
+<tr><td>leden</td><td>100 / 100</td><td>NaN / NaN</td><td>nic</td><td>nic</td><td>0</td><td>0</td></tr>
+<tr><td>únor</td><td>110 / 105</td><td>+10 % / +5 %</td><td>A</td><td>nic</td><td>0</td><td>0</td></tr>
+<tr><td>březen</td><td>99 / 115,5</td><td>−10 % / +10 %</td><td>B</td><td><b>A</b></td><td>1</td><td>−10 % − 0,1 % = −10,1 %</td></tr>
+<tr><td>duben</td><td>99 / 127,05</td><td>0 % / +10 %</td><td>B</td><td><b>B</b></td><td>2</td><td>+10 % − 0,2 % = +9,8 %</td></tr>
+</table>
+<table>
+<tr><th>Řádek kódu</th><th>Co dělá</th></tr>
+<tr><td><code>resample("ME").last()</code></td><td>z denních cen nechá poslední cenu každého měsíce</td></tr>
+<tr><td><code>mesicni.pct_change(l)</code></td><td>změna proti ceně před <code>l</code> měsíci</td></tr>
+<tr><td><code>rank(axis=1, ascending=False)</code></td><td>pořadí <i>v řádku</i> (mezi ETF), 1 = nejvyšší</td></tr>
+<tr><td><code>poradi &lt;= top</code></td><td>tabulka True/False: které ETF vybrat</td></tr>
+<tr><td><code>.shift(1)</code></td><td>výběr z února držím až v březnu (jako v lekci 6)</td></tr>
+<tr><td><code>w.diff().abs().sum(axis=1)</code></td><td>obrat: přechod z A do B je prodej 1 a nákup 1, tedy 2</td></tr>
+<tr><td><code>(w * ret).sum(axis=1)</code></td><td>výnos portfolia = podíl × výnos, sečteno přes ETF</td></tr>
+</table>
+
+<h2>3. Skutečný test</h2>
+<p>Šest ETF (americké akcie SPY, Nasdaq QQQ, vyspělé trhy EFA, rozvíjející se EEM, dluhopisy TLT, zlato GLD), zhruba 20 let, v USD. 20 variant: L = 1, 3, 6, 9, 12 měsíců; držím 1 nebo 2 nejlepší; s filtrem nebo bez. Spuštění:</p>
+<pre><code>code\.venv\Scripts\python code\08_momentum.py 0.001</code></pre>
+<p>Varianta vybraná <b>jen na ladicích datech</b> (L = 3, 2 nejlepší, bez filtru), data do 25. 11. 2026, poslední neúplný měsíc vynechán:</p>
+<table>
+<tr><th></th><th>Ladění 12/2007–4/2017</th><th>Nevidená 5/2017–10/2026</th><th>Nejhorší propad (nevidená)</th></tr>
+<tr><td>Momentum</td><td>13,8 %</td><td>11,4 %</td><td>−29,3 %</td></tr>
+<tr><td>Kup a drž SPY</td><td>7,4 %</td><td><b>14,7 %</b></td><td>−23,9 %</td></tr>
+<tr><td>Všech 6 stejným dílem</td><td>6,0 %</td><td>10,5 %</td><td>−25,1 %</td></tr>
+</table>
+<p>Propad je počítaný z měsíčních hodnot, během měsíce mohl být hlubší.</p>
+<div class="note"><b>Čtení výsledku:</b> v ladění vypadalo momentum skvěle (skoro dvojnásobek SPY). V nevidené části <b>žádná z 20 variant SPY neporazila</b>. Vybraná varianta byla o 0,9 bodu nad rovnoměrným portfoliem, ale s hlubším propadem. Medián všech variant (11,1 %) je blízko rovnoměrnému portfoliu.</div>
+
+<h2>4. Tři pasti, které tu jsou vidět</h2>
+<p><b>Nestabilní parametry.</b> L = 12 a 1 ETF: v ladění −2,2 %, v nevidené +13,6 %. Kdybys teď vybral(a) nejlepší variantu podle nevidené části, přestala by být nevidená.</p>
+<p><b>Výběr ETF se znalostí budoucnosti.</b> Šestici jsem vybral dnes. Bez QQQ klesl výnos v ladění ze 13,8 % na 10,4 % a rovnoměrné portfolio v nevidené části z 10,5 % na 8,6 %. Stejný problém má i AI, která zná historii (<a href="0005-ai-jako-kriticky-revizor.html">lekce 5</a>).</p>
+<p><b>Náklady.</b> Nevidená část podle nákladu na koupenou i prodanou částku:</p>
+<table>
+<tr><th>Náklad</th><th>0,05 %</th><th>0,1 %</th><th>0,5 %</th></tr>
+<tr><td>Momentum</td><td>11,8 %</td><td>11,4 %</td><td>7,8 %</td></tr>
+</table>
+<p>Strategie dává kolem 16 příkazů ročně. <i>Kdyby</i> byl pevný poplatek 25 Kč za příkaz, je to 411 Kč, tedy <b>4,1 % z 10 000 Kč ročně</b>; při 75 Kč 12,3 %. Poplatky i směnu měny ověř v ceníku brokera (např. <a href="https://www.xtb.com/cz/etf">XTB</a>). Zkontroluj i cenu jednoho kusu: UCITS ETF <code>CSPX.L</code> stál 26. 11. 2026 podle Yahoo asi 779 USD, tedy víc než tvůj kapitál, <code>VUAA.DE</code> asi 127 EUR. Bez nákupu zlomků kusu dvě pozice po 5 000 Kč u dražších titulů nesestavíš.</p>
+
+<h2>5. Daň (stejný zjednodušený model jako v lekci 7)</h2>
+<p>Při 10 000 Kč zůstaly příjmy z prodejů ve všech celých letech 2018–2025 pod 100 000 Kč, ale v roce 2022 těsně (98 876 Kč). Model tedy daň nevyčíslil. Při dvojnásobném kapitálu by příjmy vyšly dvojnásobné a limit by překročilo 5 z 8 let. Model ignoruje kurz, dividendy a drobné dorovnávání vah. Viz <a href="../reference/ceske-dane-z-akcii.html">daňový tahák</a>.</p>
+
+<h2>6. Jít do reálu?</h2>
+<p>Tvoje mise říká: rozhodnout se informovaně. Stav po osmi lekcích:</p>
+<table>
+<tr><th>Podmínka</th><th>Stav</th></tr>
+<tr><td>Umím poctivý backtest</td><td>ano (lekce 5)</td></tr>
+<tr><td>Strategie po nákladech porazila SPY na nevidených datech</td><td><b>ne</b> (lekce 5, 7, 8)</td></tr>
+<tr><td>Paper příkaz prošel</td><td>zatím nepotvrzeno</td></tr>
+<tr><td>Znám skutečné náklady svého brokera</td><td>ne</td></tr>
+<tr><td>Mám UCITS obdoby a jejich data</td><td>ne</td></tr>
+</table>
+<p>Výsledky zatím <b>nedávají důvod</b> svěřit některé z těchto strategií peníze. Pokud si přesto chceš zkusit reálný nákup kvůli zkušenosti, ber to jako placenou lekci s předem danou částkou, o kterou můžeš přijít, ne jako ověřený zdroj zisku.</p>
+
+<h2>7. Zkouška</h2>
+<div class="quiz" data-src="#quiz-data"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"Momentum dalo v ladění 13,8 % a SPY 7,4 %, v nevidené části 11,4 % a 14,7 %. Co z toho plyne?","a":["Náskok z ladění se na datech nepotvrdil.","Náskok z ladění stačí jako pevný důkaz.","Nevidená část je chybná, protože vyšla hůře.","Strategie porazila trh, protože celkově hodně vydělala."],"c":0,"why":"O kvalitě rozhoduje hlavně část dat, která nesloužila k výběru."},
+{"q":"Varianta L=12 má v nevidené části 13,6 %. Proč ji teď nevybrat?","a":["Výběrem podle ní bude nevidená část ladicí.","Dvanáct měsíců je pro momentum vždy příliš.","Varianta s jedním ETF nejde vůbec obchodovat.","Vyšší výnos vždy znamená chybu v kódu."],"c":0,"why":"Jakmile podle dat vybíráš, nemůžou už sloužit jako nezávislá zkouška."},
+{"q":"Přejdeš z celé pozice v A do celé pozice v B. Jaký je obrat?","a":["Dva, protože prodávám A a kupuji B.","Jedna, protože jde jen o jednu výměnu.","Nula, protože jsem pořád zcela plně investován.","Záleží na tom, které ETF více rostlo."],"c":0,"why":"Náklad se platí z prodané i z koupené částky."},
+{"q":"Proč nestačí backtest na SPY pro reálný nákup v Česku?","a":["Retail obvykle kupuje UCITS obdobu s odlišnostmi.","Data SPY jsou dostupná jen americkým rezidentům.","SPY se smí držet nejvýše jeden den.","Český zákon zakazuje občanům vlastnit zahraniční akcie."],"c":0,"why":"Kvůli PRIIPs se americké ETF retailu obvykle nenabízejí."}
+]</script>
+<script src="../assets/quiz.js"></script>
+
+<h2>8. Úkol</h2>
+<ol>
+<li>Spusť <code>08_momentum.py 0.001 QQQ</code> a pak místo QQQ vynech <code>GLD</code>. Které závěry se drží?</li>
+<li>Zjisti u jednoho brokera: poplatek za nákup ETF, směnu měny, zlomky kusů a tři UCITS ETF, které by nahradily část šestice.</li>
+<li>Napiš mi své rozhodnutí k reálným penězům a jednu větu proč.</li>
+</ol>
+<footer>Jsem tvůj učitel – ptej se: „co je UCITS?", „proč axis=1?", „jak paper obchodovat měsíční strategii?".</footer>
+</main></body></html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lekce 9 – Brokeři a UCITS</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<p class="sub">Lekce 9 · cca 25 minut · navazuje na <a href="0008-momentum-a-rozhodnuti.html">lekci 8</a></p>
+<h1>Kolik by moje strategie opravdu stála a co bych vlastně kupoval(a)?</h1>
+<p class="sub">Cíl: přepočítáš ceník na roční procento svého kapitálu a najdeš evropské obdoby amerických ETF.</p>
+<div class="warn">Výuka, ne investiční poradenství ani doporučení brokera či fondu. Sazby platí podle zdrojů k 29. 11. 2026.</div>
+
+<h2>1. Jeden vzorec</h2>
+<p><b>Roční náklad v %</b> = počet příkazů ročně × (pevný poplatek + procento × velikost příkazu) ÷ kapitál.</p>
+<p>Strategie z lekce 8 dává asi <b>16,4 příkazu ročně</b>; při 10 000 Kč a dvou pozicích je příkaz 5 000 Kč. Příklad s pevnými 3 EUR při kurzu 24,40: 3 × 24,40 = 73 Kč; × 16,4 = 1 201 Kč; ÷ 10 000 = <b>12 %</b> ročně.</p>
+
+<h2>2. Výsledek</h2>
+<p>Spuštění: <code>code\.venv\Scripts\python code\09_naklady_a_ucits.py 10000 16.4</code></p>
+<table>
+<tr><th>Varianta</th><th>Na příkaz</th><th>Za rok</th><th>Z 10 000 Kč</th><th>Ze 100 000 Kč</th></tr>
+<tr><td>XTB, účet v EUR*</td><td>0 Kč</td><td>0 Kč</td><td>0 %</td><td>0 %</td></tr>
+<tr><td>Trading 212, směna 0,15 %</td><td>7,5 Kč</td><td>123 Kč</td><td>1,2 %</td><td>1,2 %</td></tr>
+<tr><td>XTB, účet v Kč (směna 0,5 %)</td><td>25 Kč</td><td>410 Kč</td><td>4,1 %</td><td>4,1 %</td></tr>
+<tr><td>IBKR tiered (jen minimum)</td><td>30,5 Kč</td><td>500 Kč</td><td>5,0 %</td><td>0,5 %</td></tr>
+<tr><td>IBKR fixed</td><td>73 Kč</td><td>1 201 Kč</td><td>12,0 %</td><td>1,2 %</td></tr>
+<tr><td>Fio Xetra bez DIP</td><td>96 Kč</td><td>1 581 Kč</td><td>15,8 %</td><td>2,0 %</td></tr>
+</table>
+<p>* Navíc jednorázově směna při převodu z Kč a zpět, při 10 000 Kč 2 × 50 Kč. Model nezahrnuje <b>spread</b>, skluz, burzovní poplatky a směnu u IBKR a Fia, takže skutečnost bude dražší. Zdroje jednotlivých sazeb jsou v <a href="../reference/brokeri-poplatky.html">taháku</a>.</p>
+<div class="note"><b>Dvě poučení.</b> Pevný poplatek bolí malý kapitál (u 100 000 Kč klesá), procento bolí stejně vždy. A „0 % provize" neznamená nulový náklad: zbývá směna a spread.</div>
+
+<h2>3. Zpět do backtestu</h2>
+<p>Skript z lekce 8 s nákladem na příkaz odpovídajícím tabulce (kapitál kolem 10 000 Kč):</p>
+<table>
+<tr><th>Náklad (parametr)</th><th>Momentum, nevidená část</th><th>Kup a drž SPY</th></tr>
+<tr><td>0,15 % (<code>0.0015</code>)</td><td>10,9 %</td><td>14,7 %</td></tr>
+<tr><td>0,61 % (<code>0.0061</code>)</td><td>6,8 %</td><td>14,7 %</td></tr>
+<tr><td>1,46 % (<code>0.0146</code>)</td><td>7,6 % (ladění vybralo jinou variantu)</td><td>14,7 %</td></tr>
+</table>
+<p>Ani v jednom řádku strategie SPY nedohnala. Data jsou v USD a z amerických ETF; je to orientační.</p>
+
+<h2>4. UCITS obdoby: hýbou se stejně?</h2>
+<p>Abychom srovnávali stejnou měnu, převedeme americké ceny na eura. Malý příklad:</p>
+<table>
+<tr><th></th><th>Cena v USD</th><th>USD za 1 EUR</th><th>Cena v EUR</th></tr>
+<tr><td>leden</td><td>100</td><td>1,00</td><td>100</td></tr>
+<tr><td>únor</td><td>110</td><td>1,10</td><td>100</td></tr>
+</table>
+<p>V dolarech +10 %, v eurech 0 %. Český investor navíc nese ještě pohyb koruny.</p>
+<table>
+<tr><th>Řádek kódu</th><th>Co dělá</th></tr>
+<tr><td><code>kurz.reindex(us.index).ffill()</code></td><td>kurz seřadí na stejné dny a chybějící den doplní posledním známým</td></tr>
+<tr><td><code>us.div(kurz, axis=0)</code></td><td>každý sloupec vydělí kurzem téhož dne</td></tr>
+<tr><td><code>pd.concat([x, y], axis=1).dropna()</code></td><td>dá dvě řady vedle sebe a nechá jen společné měsíce</td></tr>
+<tr><td><code>x.corr(y)</code></td><td>korelace: 1 = pohybují se stejným směrem v přímé úměře</td></tr>
+</table>
+<p>Měsíční výnosy v EUR, asi 10 let (zlato jen 63 měsíců, víc Yahoo nedalo):</p>
+<table>
+<tr><th>USA → obdoba</th><th>Korelace</th><th>USA ročně</th><th>Obdoba ročně</th><th>Cena kusu</th></tr>
+<tr><td>SPY → SXR8</td><td>0,97</td><td>14,5 %</td><td>14,2 %</td><td>719 EUR</td></tr>
+<tr><td>QQQ → SXRV</td><td>0,97</td><td>19,8 %</td><td>19,4 %</td><td>1 397 EUR</td></tr>
+<tr><td>EFA → EUNK (jen Evropa)</td><td>0,96</td><td>8,9 %</td><td>9,5 %</td><td>105 EUR</td></tr>
+<tr><td>EEM → IS3N</td><td>0,97</td><td>7,4 %</td><td>8,1 %</td><td>43 EUR</td></tr>
+<tr><td>TLT → IS04</td><td>0,98</td><td>−1,5 %</td><td>−1,5 %</td><td>2,79 EUR</td></tr>
+<tr><td>GLD → PPFB</td><td>0,97</td><td>16,5 %</td><td>16,8 %</td><td>64 EUR</td></tr>
+</table>
+<p>Obdoby se chovají <b>podobně, ne stejně</b>. Část rozdílu může být i jiný čas uzavření burz. Vysoká korelace nezaručuje, že momentum vybere ve stejný měsíc stejný titul; to by chtělo nový backtest.</p>
+<div class="note"><b>Zlomky kusů:</b> pozice 5 000 Kč je asi 205 EUR. Bez zlomků nekoupíš SXR8 ani SXRV. Trading 212 zlomky nabízí a XTB má v ceníku „frakční práva"; zda i pro tyto tituly, ověř. U Fia a IBKR jsem to nezjistil. Zlato (PPFB) je navíc ETC, ne UCITS fond.</div>
+
+<h2>5. Zkouška</h2>
+<div class="quiz" data-src="#quiz-data"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"Poplatek je 2 EUR, kurz 25 Kč, 10 příkazů, kapitál 10 000 Kč. Roční náklad?","a":["Pět procent, tedy 500 Kč za rok.","Dvě procenta, tedy 200 Kč za rok.","Půl procenta, tedy 50 Kč za rok.","Dvacet procent, tedy 2000 Kč za rok."],"c":0,"why":"2 × 25 = 50 Kč; × 10 = 500 Kč; 500 z 10 000 je 5 %."},
+{"q":"Kapitál i příkazy vzrostou desetkrát. Co udělá pevný poplatek v procentech?","a":["Klesne zhruba na desetinu původní hodnoty.","Zůstane v procentech přesně pořád stejný.","Vzroste zhruba na desetinásobek původní hodnoty.","Zmizí úplně, protože ho broker odpustí."],"c":0,"why":"Stejná částka se dělí desetkrát větším kapitálem."},
+{"q":"ETF v dolarech stoupne o 10 %, euro proti dolaru také. Výnos v eurech?","a":["Přibližně nula, protože se pohyby vyruší.","Přibližně dvacet procent, protože se sčítají.","Přesně deset procent, kurz nehraje roli.","Přibližně minus deset procent kvůli euru."],"c":0,"why":"110 / 1,10 = 100, stejně jako na začátku."},
+{"q":"Korelace amerického a evropského ETF je 0,97. Co z ní plyne?","a":["Pohybují se podobně, ale výsledky mohou lišit.","Mají vždy úplně stejný výnos i poplatky.","Evropský fond vydělá o tři procenta méně.","Backtest na americkém fondu už stačí navždy."],"c":0,"why":"Korelace popisuje souběh pohybů, ne shodu výnosů, nákladů ani signálů."}
+]</script>
+<script src="../assets/quiz.js"></script>
+
+<h2>6. Úkol</h2>
+<ol>
+<li>U jednoho brokera, který tě zajímá, ověř v aplikaci nebo v ceníku: nabízí účet v CZK i EUR, zlomky kusů, titul podle ISIN <code>IE00B5BMR087</code> a jaký je u něj spread.</li>
+<li>Spusť skript s kapitálem 30 000 a se 2 příkazy ročně. Co se změnilo?</li>
+</ol>
+<p><b>Doporučené čtení:</b> <a href="https://xas-new-cdn.xtb.com/file/0104/83/8296ba49-5b1a-4add-83cf-26ddcd32e4ac/tabulkapoplatkuaprovizi20102026.pdf">tabulka poplatků XTB</a>, jako cvičení ve čtení skutečného ceníku včetně poznámek pod čarou.</p>
+<footer>Jsem tvůj učitel – ptej se: „co je spread?", „proč se u zlata píše ETC?", „jak funguje DIP?".</footer>
+</main></body></html>

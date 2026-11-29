@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lekce 2 – Brokeři a první data</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<p class="sub">Lekce 2 · cca 15 minut · navazuje na <a href="0001-mapa-a-ceska-pravidla.html">lekci 1</a></p>
+<h1>Brokeři s API a první data</h1>
+<p class="sub">Cíl: víš, kterého brokera zkusit na paper trading, a máš na disku stažená data a první číslo – benchmark „kup a drž".</p>
+
+<div class="warn">Výuka, ne investiční poradenství. Informace o brokerech jsem ověřoval ve vyhledávání, ne v jejich přihlášených účtech; dostupnost pro českého rezidenta a aktuální ceny vždy ověř na webu brokera.</div>
+
+<h2>1. Co od brokera potřebuješ</h2>
+<p>Pro AI/Python obchodování jsou důležité čtyři věci: <b>oficiální API</b> (ne reverzní inženýrství), <b>paper účet</b> (nanečisto), <b>dostupnost pro Čechy</b> a <b>poplatky</b> (u denního obchodování rozhodují).</p>
+
+<h2>2. Co jsem zjistil</h2>
+<table>
+<tr><th>Broker</th><th>API a paper</th><th>Pozor</th></tr>
+<tr><td><b>Interactive Brokers</b></td><td>Python knihovna <a href="https://github.com/ib-api-reloaded/ib_async">ib_async</a>; paper port 7497, live 7496. Nutný běžící TWS/Gateway. <b>Oprava (lekce 4):</b> paper účet podle <a href="https://www.ibkrguides.com/clientportal/aboutpapertradingaccounts.htm">dokumentace IBKR</a> vyžaduje založený a financovaný ostrý účet; trial účty API nepodporují.</td><td>Lite (nulové provize) je podle IBKR jen pro rezidenty USA/Singapuru, takže pro tebe jde o Pro (<a href="https://www.interactivebrokers.com/en/pricing/commissions-stocks.php">ceník</a>). České ceny neověřeny.</td></tr>
+<tr><td><b>Trading 212</b></td><td><a href="https://docs.trading212.com/api/equity-orders">Oficiální API</a> s demo prostředím.</td><td>Označované jako beta; v ostrém režimu jen market příkazy; opakované odeslání může vytvořit duplicitní příkaz. Dostupnost pro ČR neověřena.</td></tr>
+<tr><td><b>XTB</b></td><td>Oficiální API podle správce komunitní knihovny od 14. 3. 2025 ukončeno; zbývají neoficiální klienty.</td><td>Informace není z XTB, ověř. Pro automatizaci riskantní.</td></tr>
+<tr><td><b>Alpaca</b></td><td>Oficiální SDK <a href="https://docs.alpaca.markets/docs/market-data">alpaca-py</a>, paper zdarma, data z burzy IEX zdarma.</td><td>Americká burza/akcie. Zda může Čech otevřít ostrý účet, jsem neověřil.</td></tr>
+</table>
+<p class="note"><b>Moje volba pro tebe: Interactive Brokers (paper).</b> Je dostupný Čechům a má oficiální API s dlouhou historií (původně jsem psal i „paper účet před ostrým", což se ukázalo jako nepravda – viz lekce 4). Nastavíme ho v lekci 4, až budeš mít strategii, kterou má smysl nanečisto pouštět. Trading 212 je záložní varianta. Dnes ale nic zakládat nemusíš.</p>
+
+<h2>3. Úkol: první data a benchmark</h2>
+<p>Pro učení stačí zdarma data z Yahoo Finance přes knihovnu <code>yfinance</code>. Je neoficiální, takže na reálné obchodování nestačí, na první backtesty ano. Skript je připravený v <code>code/01_stahni_data.py</code>:</p>
+<pre><code>py -3.13 -m venv code\.venv
+code\.venv\Scripts\python -m pip install yfinance pandas
+code\.venv\Scripts\python code\01_stahni_data.py SPY 10</code></pre>
+<p>Moje spuštění (25. 11. 2026) vypsalo: za 10 let +280 %, tedy ~14,3 % ročně, nejhorší propad od vrcholu −33,7 %. Tvoje čísla se mohou lišit (jiné datum).</p>
+<div class="note">Proč právě tohle číslo? Je to <b>laťka</b>. Každá strategie, kterou v příštích lekcích napíšeš, musí po poplatcích a daních porazit tuhle nudnou variantu, jinak je zbytečná. Zároveň ukazuje <b>max drawdown</b>: i „vítězná" varianta v historii propadla o třetinu. Zkoušej taky jiné tickery, třeba <code>VWCE.DE</code> (světový UCITS ETF dostupný z Evropy). <b>Doplněno v lekci 8:</b> americké ETF jako SPY drobný investor v EU obvykle nekoupí (pravidla PRIIPs); viz <a href="0008-momentum-a-rozhodnuti.html">lekce 8</a>.</div>
+
+<h2>4. Zkouška</h2>
+<div class="quiz" data-src="#quiz-data"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"Proč nestačí, aby měl broker jakékoli neoficiální API?","a":["Změna na straně brokera ti může skript bez varování rozbít.","Neoficiální rozhraní je vždy pomalejší než oficiální.","Neoficiální rozhraní nikdy neumožňuje zadávat příkazy.","Neoficiální rozhraní se nesmí používat v paper účtu."],"c":0,"why":"Reverzní inženýrství není garantované; u bota, který pracuje s penězi, je to riziko."},
+{"q":"K čemu slouží paper účet v tomto projektu?","a":["Ověřit kód a strategii bez ztráty skutečných peněz.","Získat nižší poplatky než na ostrém účtu.","Dokázat finančnímu úřadu, že jsi obchodoval.","Získat přístup k lepším datům než ostrý účet."],"c":0,"why":"Paper účet je bezpečné hřiště; nenahrazuje ale úplně reálné plnění příkazů a emoce."},
+{"q":"Skript ukázal, že kup a drž má max drawdown −34 %. Co z toho plyne pro tvou strategii?","a":["Musíš vědět, jaký propad bys psychicky a finančně snesl(a).","Strategie s větším propadem je vždy lepší volba.","Propad se v backtestu ignoruje, jde o výnos.","Propad se týká jen akcií, ne ETF."],"c":0,"why":"Výnos bez rizika propadu nic neříká; max drawdown patří k základním metrikám."},
+{"q":"Strategie bije SPY o 1 % ročně, ale obrací portfolio každý den. Co musíš ještě zkontrolovat?","a":["Zda tohle 1 % přežije poplatky, spread a daň.","Zda je kód strategie kratší než deset řádků.","Zda byla strategie testována na větším počtu tickerů.","Zda je strategie stažená z oficiálního zdroje."],"c":0,"why":"Denní obrat znamená mnoho obchodů; náklady a daň mohou malý náskok smazat."}
+]</script>
+<script src="../assets/quiz.js"></script>
+
+<h2>5. Číst dál</h2>
+<p>Primární zdroj: <a href="https://github.com/ib-api-reloaded/ib_async">ib_async README</a> (příprava na lekci 4) a oficiální <a href="https://www.interactivebrokers.com/campus/trading-lessons/python-placing-orders">IBKR Campus – zadávání příkazů z Pythonu</a>. Shrnutí: <a href="../reference/brokeri-api.html">tahák – brokeři s API</a>.</p>
+<p><b>Příště (lekce 3):</b> první jednoduchá strategie a poctivý backtest s poplatky proti benchmarku.</p>
+
+<footer>Jsem tvůj učitel – ptej se: „proč ne XTB?", „co když skript spadne?", „jak data uložím jinak?".</footer>
+</main></body></html>

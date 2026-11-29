@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kontrolní seznam backtestu</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<h1>Kontrolní seznam: je můj backtest důvěryhodný?</h1>
+<p class="sub">Před každým „vyšlo to!" projdi. Z <a href="../lessons/0003-prvni-backtest.html">lekce 3</a>.</p>
+<table>
+<tr><th>Otázka</th><th>Špatná odpověď znamená</th></tr>
+<tr><td>Je signál posunutý o jeden den?</td><td>Vidíš do budoucnosti</td></tr>
+<tr><td>Jsou započtené poplatky, spread a skluz?</td><td>Výsledek je příliš optimistický, zvlášť při častém obchodování</td></tr>
+<tr><td>Zkoušel(a) jsem víc parametrů na stejných datech?</td><td>Overfitting; počítej každý pokus</td></tr>
+<tr><td>Test na datech, která jsem při ladění neviděl(a)?</td><td>Nevíš, zda to zobecňuje</td></tr>
+<tr><td>Porážím kup a drž po nákladech?</td><td>Strategie nic nepřidává (nebo jen snižuje riziko – změř to)</td></tr>
+<tr><td>Je tam max drawdown, ne jen výnos?</td><td>Ignoruješ riziko</td></tr>
+<tr><td>Počítám daň (limit 100 000 Kč příjmů, 15 %/23 %)?</td><td>Čistý výnos je jiný než hrubý</td></tr>
+<tr><td>Funguje to na jiném tickeru a období?</td><td>Možná jde o náhodu v jednom vzorku</td></tr>
+</table>
+</main></body></html>

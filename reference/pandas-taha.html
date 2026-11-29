@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tahák – pandas pro backtest</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<h1>Tahák: pandas pro backtest</h1>
+<p class="sub">Z <a href="../lessons/0006-pandas-minimum.html">lekce 6</a>. Příklad s výsledky: <code>code/05_pandas_minimum.py</code>.</p>
+<table>
+<tr><th>Zápis</th><th>Význam</th></tr>
+<tr><td><code>close.pct_change()</code></td><td>Změna proti včerejšku jako zlomek (0,02 = +2 %)</td></tr>
+<tr><td><code>close.rolling(n).mean()</code></td><td>Klouzavý průměr z posledních n cen (prvních n−1 dnů NaN)</td></tr>
+<tr><td><code>a &gt; b</code></td><td>Řada True/False pro každý den</td></tr>
+<tr><td><code>.astype(int)</code></td><td>True/False → 1/0</td></tr>
+<tr><td><code>.shift(1)</code></td><td>Posun o den; dnes vidím včerejšek (ochrana proti vidění do budoucnosti)</td></tr>
+<tr><td><code>.diff().abs()</code></td><td>1 tam, kde se hodnota změnila (např. změna pozice → náklad)</td></tr>
+<tr><td><code>.fillna(0)</code></td><td>Nahradí NaN nulou</td></tr>
+<tr><td><code>(1 + r).prod()</code></td><td>Celkový růst z denních výnosů r</td></tr>
+<tr><td><code>.cummax()</code></td><td>Průběžné maximum (pro max drawdown: <code>eq / eq.cummax() - 1</code>)</td></tr>
+<tr><td><code>.iloc[a:b]</code></td><td>Výřez podle pořadí (rozdělení na ladicí a nevidená data)</td></tr>
+</table>
+</main></body></html>

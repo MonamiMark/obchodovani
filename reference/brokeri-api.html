@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tahák – brokeři s API</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<h1>Tahák: brokeři s API pro Pythonisty v ČR</h1>
+<p class="sub">Stav k 25. 11. 2026, z vyhledávání; dostupnost a ceny ověřit u brokera.</p>
+<table>
+<tr><th>Broker</th><th>API</th><th>Paper</th><th>Poznámka</th></tr>
+<tr><td>Interactive Brokers</td><td><a href="https://github.com/ib-api-reloaded/ib_async">ib_async</a> + TWS/Gateway</td><td>Ano, port 7497 (live 7496), ale až po založení a financování ostrého účtu</td><td>Pro Čechy Pro tarif (Lite jen US/SG)</td></tr>
+<tr><td>Trading 212</td><td><a href="https://docs.trading212.com/api/equity-orders">Oficiální (beta)</a></td><td>Demo prostředí</td><td>Beta; podle dokumentace (29. 11. 2026) market, limit i stop příkazy, jen v hlavní měně účtu; hlídat duplicity</td></tr>
+<tr><td>XTB</td><td>Oficiální podle zdroje ukončeno 3/2025</td><td>—</td><td>Jen neoficiální klienty</td></tr>
+<tr><td>Alpaca</td><td><a href="https://docs.alpaca.markets/docs/market-data">alpaca-py</a></td><td>Zdarma, stačí e-mail</td><td>US akcie; ostrý účet pro Čecha neověřen. Skript <code>code/03_alpaca_paper.py</code></td></tr>
+</table>
+<p>Poplatky a UCITS obdoby: <a href="brokeri-poplatky.html">samostatný tahák</a>.</p>
+<h2>Data pro učení</h2>
+<p><code>yfinance</code> – zdarma, neoficiální, jen pro výuku. Skript: <code>code/01_stahni_data.py</code>. Zpět na <a href="../lessons/0002-brokeri-a-prvni-data.html">lekci 2</a>.</p>
+</main></body></html>

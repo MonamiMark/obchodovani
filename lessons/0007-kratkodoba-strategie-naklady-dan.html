@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lekce 7 – Krátkodobá strategie, náklady, daň</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<p class="sub">Lekce 7 · cca 25 minut · navazuje na <a href="0005-ai-jako-kriticky-revizor.html">lekci 5</a> a <a href="0006-pandas-minimum.html">6</a></p>
+<h1>Krátkodobá strategie: kolik z ní zbude po nákladech a dani?</h1>
+<p class="sub">Cíl: vyzkoušíš první krátkodobou strategii, uvidíš, jak náklady rozhodují o jejím znaménku, a naučíš se zjednodušený daňový model.</p>
+
+<div class="warn">Výuka, ne investiční poradenství. Výsledky platí jen pro SPY, denní data, jedno desetiletí a zjednodušený model. Nic z toho není signál k obchodování.</div>
+
+<h2>1. Strategie „kup po poklesu"</h2>
+<p>Pravidlo: když dnešní pokles ceny přesáhne <b>práh</b> (např. 2 %), koupím na zavíračce a zítra prodám, držím jeden den. Je to <b>signál</b> a <b>pozice</b> přesně jako v <a href="0006-pandas-minimum.html">lekci 6</a>: signál = <code>ret &lt; -prah</code>, pozice = signál posunutý o den. Skript: <a href="../code/07_kratkodoba.py"><code>code/07_kratkodoba.py</code></a>. Je to cvičná figurína; důvěra v ni by byla předčasná.</p>
+<p><b>Důležité omezení:</b> denní data neumějí otestovat obchodování <i>v rámci dne</i>. Na to bys potřeboval(a) minutová data a realističtější model plnění příkazů. To je téma pro později; dnes jsme u dnů.</p>
+
+<h2>2. Výsledek při nákladu 0,1 % za změnu pozice</h2>
+<p>Spuštění: <code>code\.venv\Scripts\python code\07_kratkodoba.py SPY 0.001</code>. Můj výstup (25. 11. 2026, ladění do 22. 11. 2021):</p>
+<table>
+<tr><th>Práh</th><th>Ladění (roční)</th><th>Nevidená (roční)</th><th>Změn pozice / rok</th></tr>
+<tr><td>0,0 %</td><td>−3,1 %</td><td>−5,3 %</td><td>125</td></tr>
+<tr><td>0,5 %</td><td>0,7 %</td><td>−2,2 %</td><td>78</td></tr>
+<tr><td>1,0 %</td><td>3,7 %</td><td>−4,6 %</td><td>46</td></tr>
+<tr><td>1,5 %</td><td>3,3 %</td><td>−1,8 %</td><td>28</td></tr>
+<tr><td>2,0 %</td><td>7,2 %</td><td>−1,0 %</td><td>16</td></tr>
+<tr><td>3,0 %</td><td>1,4 %</td><td>−0,5 %</td><td>6</td></tr>
+</table>
+<p>Kup a drž: <b>18,4 %</b> v ladění a <b>10,4 %</b> v nevidené části. Vítěz ladění (práh 2 %) dal v nevidené části −1,0 %. Strategie měla menší propad (−15,8 % proti −24,5 %), ale za cenu ztráty místo zisku.</p>
+
+<h2>3. Co rozhodlo: náklady</h2>
+<p>Stejný skript s nákladem 0,03 % (<code>... 07_kratkodoba.py SPY 0.0003</code>):</p>
+<table>
+<tr><th>Práh</th><th>Ladění při 0,1 %</th><th>Ladění při 0,03 %</th></tr>
+<tr><td>0,0 %</td><td>−3,1 %</td><td>5,9 %</td></tr>
+<tr><td>0,5 %</td><td>0,7 %</td><td>5,6 %</td></tr>
+<tr><td>2,0 %</td><td>7,2 %</td><td>8,5 %</td></tr>
+</table>
+<div class="note"><b>Poučení:</b> u strategie s mnoha obchody (práh 0 % = 125 změn pozice ročně) rozhoduje o výnosu <i>náklad</i>, ne nápad. Změna z 0,1 % na 0,03 % ji posune z −3,1 % na +5,9 %. Správná hodnota nákladu je tedy nejdůležitější vstup do modelu. Najdeš ji v ceníku <i>svého</i> brokera včetně <b>minimálního poplatku za příkaz</b>: při kapitálu kolem 10 000 Kč může pevná minimální provize vyjít na desetinu procenta i víc z jednoho obchodu (IBKR u evropských akcií uvádí kolem 3 € na obchod, <a href="https://www.interactivebrokers.ie/en/pricing/commissions-stocks-europe.php">ceník</a>; u amerických akcií ověř zvlášť). Proto tvůj skutečný náklad může být vyšší než předpoklad v modelu.</div>
+<p>I při nízkém nákladu vyšla v nevidené části strategie kolem 0 % až 4 %, tedy hluboko pod kup a drž (10,4 %).</p>
+
+<h2>4. Zjednodušená daň v ČR</h2>
+<p>Skript na konci počítá daň pro nevidenou část: kapitál 10 000 Kč, limit příjmů <b>100 000 Kč ročně</b> (<a href="https://money.cz/novinky-a-tipy/dane/osvobozeni-prijmu-z-prodeje-cennych-papiru-a-obchodnich-podilu-v-roce-2025/">money.cz</a>) a sazba 15 % ze zisku, pokud příjmy limit překročí. Za <b>příjem</b> se počítá celá prodejní částka, ne zisk (<a href="0001-mapa-a-ceska-pravidla.html">lekce 1</a>). Časový test se tu neuplatní, držíš jeden den.</p>
+<table>
+<tr><th>Rok</th><th>Zisk (Kč)</th><th>Příjmy z prodejů (Kč)</th><th>Daň (Kč)</th></tr>
+<tr><td>2022</td><td>−1 208</td><td>281 394</td><td>0</td></tr>
+<tr><td>2023</td><td>−44</td><td>13 040</td><td>0</td></tr>
+<tr><td>2024</td><td>−83</td><td>51 931</td><td>0</td></tr>
+<tr><td>2025</td><td>−228</td><td>87 624</td><td>0</td></tr>
+<tr><td>2026</td><td>719</td><td>52 020</td><td>0</td></tr>
+</table>
+<p>Strategie byla ve ztrátě nebo pod limitem, takže daň vyšla nulová. Mechanismus ale vidíš ve <b>vymyšleném</b> roce: zisk 5 000 Kč a příjmy z prodejů 281 000 Kč → limit překročen → daň 15 % × 5 000 = <b>750 Kč</b>. Obrat 281 000 Kč z kapitálu 10 000 Kč je v tomto modelu běžný, protože se tentýž kapitál prodává opakovaně. Ztráty se mohou započítat jen v určitých případech; detail ověř na finančním úřadě.</p>
+<p><b>Zjednodušení:</b> ignoruji měnu (USD/CZK), dividendy, převod kurzů při prodeji, sazbu 23 % a pravidla o započtení ztrát. Je to jen model pro orientaci.</p>
+
+<h2>5. Zkouška</h2>
+<div class="quiz" data-src="#quiz-data"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"Strategie s 125 změnami pozice ročně vyšla při nákladu 0,1 % na −3,1 % a při 0,03 % na +5,9 %. Co to ukazuje?","a":["U často obchodující strategie rozhoduje o výnosu hlavně náklad.","Náklad na výnos strategie nemá žádný praktický vliv.","Nižší náklad vždy ukazuje, že strategie je dobrá.","Změna nákladu ovlivní jen strategie s dlouhým držením."],"c":0,"why":"Náklad se platí při každé změně pozice; čím víc obchodů, tím víc záleží."},
+{"q":"Máš příjmy z prodejů 300 000 Kč za rok a zisk 2 000 Kč, držíš akcie dny. Co platí podle modelu?","a":["Limit 100 000 Kč je překročen a ze zisku se platí daň.","Daň se neplatí, protože zisk je menší než 100 000 Kč.","Daň se neplatí, protože akcie držíš kratší dobu.","Daň se platí z celých 300 000 Kč příjmů."],"c":0,"why":"Hodnotový test se počítá z příjmů z prodejů; zdaní se zisk (15 %)."},
+{"q":"Strategie vyšla v nevidené části −1,0 % a kup a drž +10,4 %. Jaký je správný závěr?","a":["Tato verze na těchto datech nepřidává hodnotu, hledej jinou.","Strategie je dobrá, jen potřebuje ještě jemnější práh.","Strategie je dobrá, protože měla menší propad.","Strategie se vyplatí, jakmile ji uvidím na ladicích datech."],"c":0,"why":"Menší riziko je bez výnosu málo; ladění prahu na stejných datech by vedlo k overfittingu."},
+{"q":"Proč denní data nestačí na testování day tradingu?","a":["Neukazují pohyb ceny a plnění příkazů během jednoho dne.","Denní data nelze uložit do souboru ve formátu csv.","Denní data zahrnují dividendy, které strategii zkreslují.","Denní data jsou dostupná jen pro americké akcie."],"c":0,"why":"Day trading se odehrává uvnitř dne; k jeho testu potřebuješ minutová data a model plnění."}
+]</script>
+<script src="../assets/quiz.js"></script>
+
+<h2>6. Co z toho plyne pro tvoji misi</h2>
+<p>Tohle je správný výsledek poctivého backtestu: <b>jednoduchý nápad neobstál</b>. To není selhání, ale to, k čemu backtest slouží – ušetřil ti reálné peníze. Z dat se dá vyvodit i další: vyšší obrat se nevyplatí, pokud nemáš jasně nízké náklady. Zdroj k tématu: <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3423101">Chague a kol. – Day Trading for a Living?</a> (97 % vytrvalých day traderů ve ztrátě, jiný trh).</p>
+
+<h2>7. Domácí úkol (volitelný)</h2>
+<ol>
+<li>Spusť skript s nákladem 0,0005 a 0,002 a porovnej sloupec „Nevidená".</li>
+<li>Zkus jiný ticker (stáhni ho skriptem <code>01_stahni_data.py</code>), třeba <code>QQQ</code>.</li>
+<li>Napiš mi, který náklad podle tebe odpovídá tvému brokerovi a proč.</li>
+</ol>
+<p><b>Příště (lekce 8):</b> jiný druh nápadu (výběr z více ETF, momentum) a rozhodnutí, zda má smysl riskovat reálné peníze.</p>
+<footer>Jsem tvůj učitel – ptej se: „jak funguje groupby?", „proč se daň neplatí ze ztráty?", „jak otestovat minutová data?".</footer>
+</main></body></html>

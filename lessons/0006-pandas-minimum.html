@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lekce 6 – Pandas minimum pro backtest</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<p class="sub">Lekce 6 · cca 15 minut · doplňuje <a href="0005-ai-jako-kriticky-revizor.html">lekci 5</a></p>
+<h1>Pandas minimum: osm řádků, kterým rozumět</h1>
+<p class="sub">Cíl: pochopíš, co dělají <code>pct_change</code>, <code>rolling</code>, <code>shift</code> a spol., takže můžeš opravit chybný backtest z lekce 5.</p>
+
+<h2>1. Hlavní myšlenka</h2>
+<p>Pandas pracuje s <b>řadou čísel</b> (<code>Series</code>) jako s celkem: jeden příkaz se provede pro každý den najednou, bez cyklu. Cena za každý den je jedna řada a každý příkaz z ní vyrobí novou řadu stejné délky. První dny často vyjdou <code>NaN</code> (nedefinováno), protože není z čeho počítat.</p>
+
+<h2>2. Mini příklad: 7 cen</h2>
+<p>Skript <a href="../code/05_pandas_minimum.py"><code>code/05_pandas_minimum.py</code></a> vezme sedm cen a ukáže výsledek každého kroku. Moje spuštění:</p>
+<table>
+<tr><th>Krok</th><th>Co dělá</th><th>Výsledek</th></tr>
+<tr><td><code>close</code></td><td>ceny</td><td>100, 102, 99, 101, 105, 104, 108</td></tr>
+<tr><td><code>close.pct_change()</code></td><td>změna proti včerejšku jako zlomek (102/100 − 1 = 0,02)</td><td>NaN, 0,02, −0,029, 0,020, 0,040, −0,010, 0,039</td></tr>
+<tr><td><code>close.rolling(3).mean()</code></td><td>průměr z posledních 3 cen; prvních 2 dnů nemá dost dat</td><td>NaN, NaN, 100,33, 100,67, 101,67, 103,33, 105,67</td></tr>
+<tr><td><code>close &gt; sma3</code></td><td>je cena nad průměrem?</td><td>F, F, F, T, T, T, T</td></tr>
+<tr><td><code>.astype(int)</code></td><td>True → 1, False → 0 (1 = jsem v trhu)</td><td>0, 0, 0, 1, 1, 1, 1</td></tr>
+<tr><td><code>.shift(1)</code></td><td>posune řadu o den dolů: dnes vidím včerejší signál</td><td>NaN, 0, 0, 0, 1, 1, 1</td></tr>
+<tr><td><code>vcera * ret</code></td><td>výnos jen ve dnech, kdy jsem byl v trhu</td><td>…, 0, 0,040, −0,010, 0,039</td></tr>
+<tr><td><code>signal.diff().abs()</code></td><td>rozdíl proti včerejšku; 1 = změna pozice → zde platíš náklad</td><td>NaN, 0, 0, 1, 0, 0, 0</td></tr>
+</table>
+<div class="note">Všimni si 4. dne: cena 101 poprvé překročila průměr 100,67, takže <b>dnes</b> signál zapnul (1). Ale <b>vydělávat</b> začíná až další den (5. den, +4 %), protože díky <code>shift(1)</code> použijeme včerejší signál. Bez posunu by strategie nasadila signál už na 4. den, tedy zpětně, a vzala by si výnos, který jsi ještě nemohl znát.</div>
+
+<h2>3. Hlavní pojistky ve vlastních slovech</h2>
+<ul>
+<li><b>shift(1):</b> nepoužívej dnešní informaci na dnešní obchod.</li>
+<li><b>diff().abs():</b> spočítej, kdy se pozice mění, a odečti za to náklad (viz <a href="0003-prvni-backtest.html">lekci 3</a>).</li>
+<li><b>Rozdělení dat:</b> ladit na první polovině, hodnotit na druhé.</li>
+</ul>
+
+<h2>4. Zkouška</h2>
+<div class="quiz" data-src="#quiz-data"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"Ceny jsou 50, 55, 44. Jaký je výsledek pct_change() pro poslední den?","a":["−0,20, tedy pokles o 20 % proti předchozímu dni.","−11, tedy pokles o 11 jednotek proti předchozímu dni.","−0,12, tedy pokles o 12 % proti prvnímu dni.","+0,20, tedy růst o 20 % proti předchozímu dni."],"c":0,"why":"44/55 − 1 = −0,2. pct_change porovnává vždy s předchozím dnem a vrací zlomek."},
+{"q":"Proč první dvě hodnoty rolling(3).mean() vyjdou NaN?","a":["Na průměr ze tří cen v těch dnech ještě chybějí data.","Kód v těch dnech skončil s chybou a hodnoty se smazaly.","Pandas první dva dny automaticky vynechává ze všech výpočtů.","V těch dnech je průměr nulový, takže se nezobrazí."],"c":0,"why":"Průměr ze 3 hodnot lze spočítat až třetí den; dříve není z čeho."},
+{"q":"Signál je 0, 0, 1, 1. Jak vypadá po shift(1)?","a":["NaN, 0, 0, 1 – každá hodnota přišla o den později.","1, 1, 0, 0 – řada se obrátí a pořadí se otočí.","0, 1, 1, NaN – každá hodnota přišla o den dříve.","0, 0, 1, 1 – řada zůstane úplně beze změny."],"c":0,"why":"shift(1) posune hodnoty dolů; dnes vidíš včerejší hodnotu a první den nemá co ukázat."},
+{"q":"Signal.diff().abs() dá 0, 0, 1, 0, 1. Co to znamená?","a":["Dvakrát se změnila pozice, takže se dvakrát platí náklad.","Pozice se držela celé období a nic se neplatilo.","Strategie byla třikrát v trhu a dvakrát v hotovosti.","Strategie vydělala dvakrát a jednou prodělala."],"c":0,"why":"Jednička značí změnu pozice (vstup nebo výstup); každá změna stojí náklad."}
+]</script>
+<script src="../assets/quiz.js"></script>
+
+<h2>5. Teď zpět k lekci 5</h2>
+<p>Otevři <a href="../code/04_chybny_backtest.py"><code>04_chybny_backtest.py</code></a>. Najdeš v něm teď řádek <code>signal = (close &gt; close.rolling(n).mean()).astype(int)</code>? Je to přesně kroky 3–5 z tabulky, jen sloučené. Chybí mu krok 6 (<code>shift</code>) a krok 8 (náklady). Zkus je doplnit a porovnej s <a href="../code/02_backtest.py"><code>02_backtest.py</code></a>.</p>
+<p>Číst dál: oficiální <a href="https://pandas.pydata.org/docs/user_guide/10min.html">10 minutes to pandas</a> (primární zdroj; neověřoval jsem jeho aktuální podobu, ale jde o hlavní úvod projektu). Shrnutí: <a href="../reference/pandas-taha.html">tahák pandas</a>.</p>
+<footer>Jsem tvůj učitel – ptej se na jakýkoli řádek kódu: „co dělá tento řádek?", „proč je tu fillna?". Pošli mi řádek a vysvětlím ho na malém příkladu.</footer>
+</main></body></html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lekce 4 – Paper účet a první příkaz</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<p class="sub">Lekce 4 · cca 20 minut · navazuje na <a href="0003-prvni-backtest.html">lekci 3</a></p>
+<h1>Paper účet a první příkaz z Pythonu</h1>
+<p class="sub">Cíl: z Pythonu zjistíš stav paper účtu, stáhneš data a odešleš první nanečisto příkaz.</p>
+
+<div class="warn">Výuka, ne investiční poradenství. Žádné klíče nikomu neposílej, ani mně do chatu – patří do proměnných prostředí. Dnes jde jen o paper účet bez skutečných peněz.</div>
+
+<h2>1. Oprava z lekce 2: IBKR paper není zadarmo</h2>
+<p>V lekci 2 jsem napsal, že IBKR paper účet jde otevřít před ostrým. To není pravda. Podle <a href="https://www.ibkrguides.com/clientportal/aboutpapertradingaccounts.htm">dokumentace IBKR</a> se paper účet neotevře, dokud není účet financovaný. Trial účty navíc <i>nepodporují žádné API</i> (<a href="https://www.interactivebrokers.com/campus/trading-lessons/request-paper-trading-account/">IBKR Campus</a>). Jeden zaměstnanec IBKR zmínil, že každý otevřený účet má i paper protějšek; zdroje se tedy rozcházejí a rozhodne IBKR.</p>
+<p>Znamená to: IBKR paper = otevřít a vložit peníze do skutečného účtu. To je tvoje rozhodnutí (částka, identita, daně), které za tebe nedělám. Odložme ho.</p>
+
+<h2>2. Dnešní cesta: Alpaca paper (zdarma)</h2>
+<p>Podle <a href="https://alpaca.markets/support/is-alpaca-available-outside-the-us">Alpaca</a> může paper-only účet vytvořit kdokoli na světě jen s e-mailem, bez vkladu. Nevýhody: americké akcie a ETF, free data jen z burzy IEX. Pro cvičení API ideální, pro reálné obchodování z ČR ne nutně (ostrý účet pro Čecha jsem neověřil).</p>
+
+<h2>3. Co uděláš ty (já to za tebe nezakládám)</h2>
+<ol>
+<li>Zaregistruj se na <a href="https://alpaca.markets/">alpaca.markets</a> (paper účet) a vygeneruj <b>paper</b> API klíč a secret.</li>
+<li>Nastav je jen pro aktuální terminál (nepíšou se do souboru):
+<pre><code>$env:ALPACA_KEY = "tvůj_paper_klíč"
+$env:ALPACA_SECRET = "tvůj_paper_secret"</code></pre></li>
+<li>Nainstaluj knihovnu: <code>code\.venv\Scripts\python -m pip install alpaca-py</code></li>
+<li>Spusť skript bez příkazu:
+<pre><code>code\.venv\Scripts\python code\03_alpaca_paper.py</code></pre></li>
+<li>Až to vypíše stav účtu a cenu SPY, pošli příkaz nanečisto:
+<pre><code>code\.venv\Scripts\python code\03_alpaca_paper.py --objednat</code></pre></li>
+</ol>
+<div class="note">Skript je <a href="../code/03_alpaca_paper.py"><code>code/03_alpaca_paper.py</code></a>. Importy a bezpečné selhání bez klíčů jsem ověřil; s tvými klíči ho spustit nemohu, takže spojení a odeslání příkazu zatím nikdo nezkoušel. Pokud vyhodí chybu, vlož ji sem (bez klíčů) a opravíme ji.</div>
+
+<h2>4. Tři bezpečnostní návyky</h2>
+<ul>
+<li><b>Pojistka v kódu:</b> klient je natvrdo <code>paper=True</code>; příkaz se pošle jen s přepínačem <code>--objednat</code>.</li>
+<li><b>Klíče mimo kód:</b> proměnné prostředí, nikdy ne do souboru ani do gitu.</li>
+<li><b>Žádné automatické opakování příkazů:</b> opakované odeslání může vytvořit duplicitní příkaz (u Trading 212 to dokumentace výslovně uvádí).</li>
+</ul>
+
+<h2>5. Zkouška</h2>
+<div class="quiz" data-src="#quiz-data"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"Co je v lekci hlavní důvod, proč skript neobsahuje klíče přímo v kódu?","a":["Kód se snadno sdílí a klíč by unikl spolu s ním.","Python neumí číst klíče ze souboru v kódu.","Klíče v kódu zpomalují každé spojení s brokerem.","Broker odmítá klíče, které jsou delší než kód."],"c":0,"why":"Klíče jsou jako heslo; do kódu, gitu ani chatu nepatří."},
+{"q":"Skript hlásí cenu SPY ze svíček, ale příkaz nepošle. Co ho přepne do odesílání?","a":["Přepínač --objednat zadaný na příkazové řádce.","Samotné spuštění skriptu s platnými paper klíči.","Změna řádku s paper=True na paper=False.","Čas po otevření americké burzy ve všední den."],"c":0,"why":"Odeslání je záměrné a odděleno od čtení dat; paper=True navíc brání reálnému příkazu."},
+{"q":"Proč nemůžeš na IBKR rovnou otevřít paper účet bez ostrého?","a":["Podle dokumentace je paper vázaný na financovaný ostrý účet.","IBKR nenabízí žádné paper obchodování pro Čechy.","Paper účet na IBKR podporuje jen jeden jazyk.","Paper účet funguje jen na webu, ne přes API."],"c":0,"why":"Platí dokumentace IBKR; trial účty navíc API nepodporují."},
+{"q":"Skript selže s chybou spojení. Jaký je první rozumný krok?","a":["Zkontrolovat klíče a typ účtu, ne spamovat opakované příkazy.","Několikrát za sebou spustit příkaz, dokud neprojde.","Přepnout klienta na reálný účet, který je spolehlivější.","Smazat knihovnu a zkusit jinou bez kontroly chyby."],"c":0,"why":"Chybu čti; slepé opakování může u příkazů vytvářet duplicity nebo hůř."}
+]</script>
+<script src="../assets/quiz.js"></script>
+
+<h2>6. Číst dál</h2>
+<p>Primární zdroje: <a href="https://docs.alpaca.markets/docs/market-data">Alpaca Market Data API</a> a pro IBKR <a href="https://www.interactivebrokers.com/campus/trading-lessons/installing-configuring-tws-for-the-api/">Installing &amp; Configuring TWS for the API</a> (výchozí „Read-Only" blokuje API příkazy; porty 7497/4002 paper, 7496/4001 live). Shrnutí: <a href="../reference/brokeri-api.html">tahák brokerů</a>.</p>
+<p><b>Příště (lekce 5):</b> AI jako pomocník – jak nechat Claude kritizovat strategii a hledat díry v backtestu, a kde AI naopak zavádí.</p>
+
+<footer>Jsem tvůj učitel – ptej se: „jak funguje market order?", „co dělá time_in_force?", „co když skript spadne?".</footer>
+</main></body></html>

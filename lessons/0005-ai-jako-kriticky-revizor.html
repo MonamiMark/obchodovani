@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lekce 5 – AI jako kritický revizor</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<p class="sub">Lekce 5 · cca 20 minut · navazuje na <a href="0004-paper-ucet-a-prvni-prikaz.html">lekci 4</a></p>
+<h1>AI jako kritický revizor, ne věštec</h1>
+<p class="sub">Cíl: umíš použít AI k hledání děr v backtestu a víš, kde ti AI sama zavádí.</p>
+
+<div class="warn">Výuka, ne investiční poradenství. Dobrý backtest zisk nezaručuje; špatný ho zaručuje falešně.</div>
+
+<h2>1. Nejlepší práce pro AI: hledání chyb, ne předpovědi</h2>
+<p>V <a href="0001-mapa-a-ceska-pravidla.html">lekci 1</a> byla role „autor strategie". Ukazuje se, že nejbezpečnější a nejužitečnější je ještě užší role: <b>revizor</b>. Kód a předpoklady jsou ověřitelné; předpověď ceny ne. Dobře se na to hodí tři úkoly:</p>
+<ul>
+<li>Projít backtest a hledat <b>vidění do budoucnosti</b>, chybějící náklady a ladění na všech datech (kontrolní seznam z <a href="../reference/kontrolni-seznam-backtestu.html">lekce 3</a>).</li>
+<li>Navrhnout <b>testy odolnosti</b>: jiný ticker, jiné období, zdvojnásobené náklady.</li>
+<li>Přeložit nápad („koupit při poklesu o 3 %") do přesných pravidel a kódu, který si pak sám zkontroluješ.</li>
+</ul>
+
+<h2>2. Kde AI zavádí</h2>
+<ul>
+<li><b>Sebejistě chybné číslo.</b> Poplatky, sazby a podmínky brokerů si ověřuj v jejich ceníku. U mě to platí také: lekci 2 jsem musel opravit.</li>
+<li><b>Skrytá znalost minulosti.</b> Jazykové modely si mohou pamatovat, co se po události stalo. Studie ukazují, že paměť zesiluje zdánlivou schopnost předpovídat výnosy (<a href="https://arxiv.org/html/2512.23847v1">test lookahead biasu u LLM</a>), přestože jiná práce (<a href="https://arxiv.org/abs/2309.17322">Glasserman a Lin</a>) u sentimentu zpráv našla spíš jiný efekt než čisté vidění do budoucnosti. Poučení: AI „předpovídající" historické události testuj jen dopředu (forward test), ne na minulosti.</li>
+<li><b>Dobrý příběh k náhodným datům.</b> AI umí k libovolnému výsledku vymyslet přesvědčivé vysvětlení. Důkazem je jen test na nevidených datech.</li>
+</ul>
+
+<h2>3. Cvičení: najdi chyby</h2>
+<p>Soubor <a href="../code/04_chybny_backtest.py"><code>code/04_chybny_backtest.py</code></a> je schválně chybný. Zkus ho spustit:</p>
+<pre><code>code\.venv\Scripts\python code\04_chybny_backtest.py SPY</code></pre>
+<p>Mně vyšlo <b>113,7 % ročně</b> proti 14,3 % u kup a drž. To je výsledek, který by měl vyvolat podezření, ne radost. Najdi tři chyby (nahlédni do kódu), pak teprve pokračuj.</p>
+<div class="quiz" data-src="#quiz-data"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"Řádek signal = (close &gt; close.rolling(n).mean()).astype(int) chybí .shift(1). Co to způsobí?","a":["Strategie obchoduje podle ceny, kterou v té chvíli ještě nezná.","Strategie vždy obchoduje o den později, než by měla.","Strategie platí dvojnásobné náklady při každém obchodu.","Strategie přestane fungovat na datech s víkendy."],"c":0,"why":"Dnešní signál z dnešní uzavírací ceny se použije na dnešní výnos – vidění do budoucnosti."},
+{"q":"Ve funkci backtest se nikde neodečítá náklad za změnu pozice. K čemu to vede?","a":["Výsledek je nadsazený, nejvíc u strategií s mnoha obchody.","Výsledek je podhodnocený, nejvíc u dlouhodobých strategií.","Výsledek je správný, náklady se do výnosu počítají jinde.","Výsledek se nezmění, protože náklady jsou u akcií nulové."],"c":0,"why":"Okno 5 obchoduje velmi často; bez nákladů vypadá lépe, než by bylo v realitě."},
+{"q":"Skript hledá nejlepší okno z 40 možností a hlásí jeho výnos. Co je špatně?","a":["Vítěz je vybraný na stejných datech, na kterých se hodnotí.","Vyzkoušel se příliš malý počet různých oken.","Hlásí se roční výnos místo celkového výnosu.","Používá se klouzavý průměr místo exponenciálního."],"c":0,"why":"Z 40 pokusů vždy nějaký vyjde dobře čistě náhodou; chybí nevidená část dat."},
+{"q":"AI ti napíše přesvědčivé vysvětlení, proč SMA 5 funguje. Co udělat?","a":["Vysvětlení ignorovat a ověřit strategii na nevidených datech.","Přijmout vysvětlení, protože je logické a podrobné.","Zeptat se AI znovu, dokud nepotvrdí svůj první názor.","Zvýšit okno na 10 a doufat, že vysvětlení platí."],"c":0,"why":"Přesvědčivý příběh není důkaz; o platnosti rozhoduje poctivý out-of-sample test."}
+]</script>
+<script src="../assets/quiz.js"></script>
+
+<h2>4. Jak AI použít jako revizora</h2>
+<p>Vlož do chatu kód a napiš například:</p>
+<pre><code>Jsi skeptický revizor backtestů. Najdi: (1) vidění do budoucnosti,
+(2) chybějící náklady, (3) ladění na všech datech. U každé chyby
+cituj řádek a navrhni opravu. Nehodnoť, zda bude strategie výdělečná.</code></pre>
+<p>Věta „nehodnoť, zda bude výdělečná" je důležitá: tahá AI k ověřitelné práci, ne k věštění.</p>
+<h2>5. Domácí úkol (volitelný)</h2>
+<p>Oprav všechny tři chyby sám/sama (nápověda: kód je v <a href="../code/02_backtest.py"><code>02_backtest.py</code></a>). Výsledek pak porovnej se čísly z lekce 3. Případně vlož chybný skript sem a nech mě ho zrevidovat, abys viděl(a), co všechno najdu – a co přehlédnu.</p>
+<p>Číst dál: <a href="https://arxiv.org/html/2512.23847v1">A Test of Lookahead Bias in LLM Forecasts</a> (primární zdroj k bodu 2).</p>
+<p><b>Příště (lekce 6):</b> denní/krátkodobá strategie a čím se liší: skluz, poplatky a daň v ČR počítaná do backtestu.</p>
+<footer>Jsem tvůj učitel – ptej se: „jak udělat walk-forward?", „co je point-in-time model?", „zrevidujme moji strategii".</footer>
+</main></body></html>

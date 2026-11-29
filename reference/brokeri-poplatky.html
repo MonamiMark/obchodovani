@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tahák – poplatky brokerů a UCITS obdoby</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<h1>Tahák: poplatky brokerů a UCITS obdoby</h1>
+<p class="sub">Stav k 29. 11. 2026. Ceníky se mění, před použitím ověř. Výuka, ne doporučení. Viz <a href="../lessons/0009-brokeri-a-ucits.html">lekci 9</a>.</p>
+
+<h2>Poplatky za evropské ETF</h2>
+<table>
+<tr><th>Broker</th><th>Obchod</th><th>Směna měny</th><th>Další</th><th>Jak ověřeno</th></tr>
+<tr><td><a href="https://xas-new-cdn.xtb.com/file/0104/83/8296ba49-5b1a-4add-83cf-26ddcd32e4ac/tabulkapoplatkuaprovizi20102026.pdf">XTB</a></td><td>0 % do 100 000 EUR obratu měsíčně, pak 0,2 %, min. 10 EUR</td><td>0,5 % u obchodu i převodu mezi účty (víkend a svátek 0,8 % u převodu)</td><td>vklad kartou v Kč 0,77 %; 10 EUR měsíčně jen při nečinnosti (rok bez obchodu a 90 dnů bez vkladu); úschova až nad 250 000 EUR</td><td>oficiální PDF z 20. 10. 2026</td></tr>
+<tr><td><a href="https://helpcentre.trading212.com/hc/en-us/articles/11471996799517-What-are-the-fees-in-the-Invest-ISAs-and-SIPP">Trading 212</a> (Invest)</td><td>zdarma</td><td>0,15 %</td><td>úschova zdarma; mohou přibýt burzovní daně</td><td>oficiální nápověda</td></tr>
+<tr><td><a href="https://www.interactivebrokers.ie/en/pricing/commissions-stocks-europe.php">IBKR</a></td><td>fixed 3 EUR do 6 000 EUR; tiered min. 1,25 EUR plus burzovní poplatky</td><td>neověřeno</td><td>některé ETF bez provize v pravidelném investování</td><td>jen výtah z vyhledávače, stránku se nepodařilo otevřít</td></tr>
+<tr><td><a href="https://www.fio.cz/docs/cz/C_zaklad_260216.pdf">Fio</a> (Xetra)</td><td>do 1 400 EUR 3,95; do 3 000 EUR 4,95; výš 0,15 %, min. 6,95 EUR; na účtu DIP do 500 EUR 1,98</td><td>neověřeno</td><td>úschova podle webu zdarma</td><td>oficiální ceník a <a href="https://www.fio.cz/akcie-investice/akcie/akcie-nemecko">stránka</a></td></tr>
+</table>
+
+<h2>API</h2>
+<ul>
+<li><a href="https://docs.trading212.com/api">Trading 212</a>: beta, účty Invest a Stocks ISA, demo i live; market, limit, stop, stop-limit; příkazy jen v hlavní měně účtu.</li>
+<li>IBKR: viz <a href="brokeri-api.html">brokeři s API</a>.</li>
+<li>XTB: podle sekundárních zdrojů oficiální API skončilo; neověřeno.</li>
+<li>Fio: API pro příkazy jsem nezjišťoval.</li>
+</ul>
+
+<h2>UCITS obdoby šestice z lekce 8 (Xetra, EUR)</h2>
+<table>
+<tr><th>USA</th><th>Obdoba</th><th>ISIN</th><th>TER ročně</th><th>Pozor</th></tr>
+<tr><td>SPY</td><td>SXR8</td><td><a href="https://www.justetf.com/en/etf-profile.html?isin=IE00B5BMR087">IE00B5BMR087</a></td><td>0,07 %</td><td>—</td></tr>
+<tr><td>QQQ</td><td>SXRV</td><td><a href="https://www.justetf.com/en/etf-profile.html?isin=IE00B53SZB19">IE00B53SZB19</a></td><td>0,30 %</td><td>drahý kus</td></tr>
+<tr><td>EFA</td><td>EUNK</td><td><a href="https://www.justetf.com/en/etf-profile.html?isin=IE00B4K48X80">IE00B4K48X80</a></td><td>0,12 %</td><td><b>jen Evropa</b>, chybí např. Japonsko</td></tr>
+<tr><td>EEM</td><td>IS3N</td><td><a href="https://www.justetf.com/en/etf-profile.html?isin=IE00BKM4GZ66">IE00BKM4GZ66</a></td><td>0,18 %</td><td>jiný index (včetně malých firem)</td></tr>
+<tr><td>TLT</td><td>IS04</td><td><a href="https://www.justetf.com/en-fr/etf-profile.html?isin=IE00BSKRJZ44">IE00BSKRJZ44</a></td><td>0,07 %</td><td>vyplácí výnosy</td></tr>
+<tr><td>GLD</td><td>PPFB</td><td><a href="https://www.justetf.com/en/etf-profile.html?isin=IE00B4ND3602">IE00B4ND3602</a></td><td>0,12 %</td><td>ETC (dluhový cenný papír), ne UCITS fond; ticker potvrzen jen názvem z Yahoo</td></tr>
+</table>
+<p>Před nákupem zkontroluj ISIN, sdělení klíčových informací a to, že broker titul nabízí (i po zlomcích).</p>
+</main></body></html>

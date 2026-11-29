@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lekce 3 – První poctivý backtest</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<p class="sub">Lekce 3 · cca 20 minut · navazuje na <a href="0002-brokeri-a-prvni-data.html">lekci 2</a></p>
+<h1>První poctivý backtest</h1>
+<p class="sub">Cíl: spustíš jednoduchou strategii, uvidíš na vlastní oči overfitting a budeš umět tři pojistky, které backtest dělají důvěryhodný.</p>
+
+<div class="warn">Výuka, ne investiční poradenství. Výsledky níže jsou jeden ticker, deset let a zjednodušený model – nic z toho není signál k obchodování.</div>
+
+<h2>1. Strategie: trend filtr</h2>
+<p>Pravidlo: když byla včerejší zavírací cena nad klouzavým průměrem (SMA) z <i>N</i> dní, jsem v trhu, jinak v hotovosti. Je záměrně nudné; slouží jako cvičná figurína pro backtest. Skript je <a href="../code/02_backtest.py"><code>code/02_backtest.py</code></a>.</p>
+
+<h2>2. Tři pojistky, které jsou ve skriptu</h2>
+<ul>
+<li><b>Posun o 1 den:</b> signál z dnešního zavíračka nemůžeš použít k dnešnímu obchodu. Bez posunu „vidíš do budoucnosti" a výsledky jsou vymyšlené.</li>
+<li><b>Náklady:</b> každá změna pozice stojí 0,1 % (<i>můj předpoklad</i> za spread a provizi; reálnou hodnotu najdeš v ceníku brokera). U denního obchodování náklady rozhodují.</li>
+<li><b>Nevidená data:</b> první polovinu dat používáš k ladění okna <i>N</i>, druhou jen k závěrečnému zkoušení (out-of-sample).</li>
+</ul>
+
+<h2>3. Spusť to</h2>
+<pre><code>code\.venv\Scripts\python code\02_backtest.py SPY</code></pre>
+<p>Můj výstup (25. 11. 2026, SPY, ladění do 22. 11. 2021):</p>
+<table>
+<tr><th>SMA</th><th>ladění (roční)</th><th>nevidená (roční)</th><th>obchodů</th></tr>
+<tr><td>10</td><td>10,5 %</td><td>−2,2 %</td><td>416</td></tr>
+<tr><td>20</td><td>13,3 %</td><td>0,1 %</td><td>248</td></tr>
+<tr><td>50</td><td>10,5 %</td><td>2,8 %</td><td>158</td></tr>
+<tr><td>100</td><td>10,8 %</td><td>7,1 %</td><td>84</td></tr>
+<tr><td>150</td><td>8,6 %</td><td>8,2 %</td><td>66</td></tr>
+<tr><td>200</td><td>11,2 %</td><td>6,5 %</td><td>52</td></tr>
+</table>
+<p>Kup a drž: <b>18,4 %</b> v ladicí a <b>10,4 %</b> v nevidené části. Nejlepší okno z ladění (SMA 20) dalo v nevidené části 0,1 %.</p>
+
+<h2>4. Co z toho plyne</h2>
+<div class="note">
+<b>1.</b> Vítěz ladění propadl. Pořadí oken v ladicí a nevidené části se skoro neshoduje – to je overfitting v praxi.<br>
+<b>2.</b> Ani vítěz v ladění nepřekonal kup a drž (13,3 % vs 18,4 %). Strategie nemá důvod existovat, pokud jí nejde o jiné cíle.<br>
+<b>3.</b> Co strategie dělá: v nevidené části měla menší propad (−20,7 % vs −24,5 %). Nižší riziko za nižší výnos je legitimní cíl, ale musíš ho chtít vědomě.<br>
+<b>4.</b> Hodně obchodů (416 u SMA 10) je přesně to, co tě v ČR dostane přes hodnotový limit 100 000 Kč z <a href="0001-mapa-a-ceska-pravidla.html">lekce 1</a>. Model daň <b>nepočítá</b>.
+</div>
+<p><b>Omezení modelu:</b> jeden ticker, jedno desetiletí, hotovost bez úroku, žádné daně a žádné plnění příkazů se skluzem. Neber to jako závěr o trendových strategiích; je to ukázka metody.</p>
+
+<h2>5. Zkouška</h2>
+<div class="quiz" data-src="#quiz-data"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"Proč se signál posouvá o jeden den (shift)?","a":["Aby strategie nepoužívala informaci, kterou by v tu chvíli neměla.","Aby se snížily poplatky za každý jednotlivý obchod.","Aby se zrychlil výpočet na velkých souborech dat.","Aby se vyrovnaly víkendy a svátky v datech."],"c":0,"why":"Bez posunu využíváš cenu, kterou jsi v době rozhodnutí ještě neznal(a)."},
+{"q":"SMA 20 vyhrálo v ladění a v nevidené části dalo 0,1 %. Co to nejspíš znamená?","a":["Parametr se přizpůsobil ladicím datům a nezobecnil se.","Strategie je dobrá, jen měla v nevidené části smůlu.","Okno 20 je univerzálně nejlepší volba pro každý trh.","Nevidená data je potřeba z testu vyřadit jako chybná."],"c":0,"why":"Nepodařilo se zobecnit na data, která nebyla při výběru parametru k dispozici – klasický overfitting."},
+{"q":"Jak by změna nákladu z 0,1 % na 0,3 % ovlivnila SMA 10 oproti SMA 200?","a":["Víc by uškodila SMA 10, protože obchoduje mnohem častěji.","Víc by uškodila SMA 200, protože drží pozice déle.","Obě by uškodila stejně, náklad nezáleží na počtu obchodů.","Ani jedna by neutrpěla, náklad se počítá jen jednou."],"c":0,"why":"Náklady se platí při každé změně pozice; 416 obchodů vs 52 znamená výrazný rozdíl."},
+{"q":"Co musí platit, aby měla smysl strategie s nižším výnosem než kup a drž?","a":["Musí nabízet jiný přínos, například výrazně nižší propad.","Musí mít více obchodů, aby působila aktivněji.","Musí používat komplikovanější pravidlo než klouzavý průměr.","Musí být zveřejněná v oficiální odborné literatuře."],"c":0,"why":"Nižší výnos se dá obhájit nižším rizikem, ale jen pokud to vědomě chceš a změříš to."}
+]</script>
+<script src="../assets/quiz.js"></script>
+
+<h2>6. Domácí úkol (volitelný, 5 minut)</h2>
+<p>Spusť skript pro jiný ticker (nejdřív ho stáhni skriptem z lekce 2), třeba <code>VWCE.DE</code>, a zjisti, zda vítěz ladění vyhrává i na nevidených datech. Napiš mi výsledek a probereme ho.</p>
+
+<h2>7. Číst dál</h2>
+<p>Primární zdroj: <a href="https://vectorbt.dev/getting-started/resources/">vectorbt – oficiální zdroje</a> (když náš ruční backtest přeroste, je to další nástroj) a odkazy na overfitting a walk-forward v <a href="../RESOURCES.md">RESOURCES.md</a>. Shrnutí: <a href="../reference/kontrolni-seznam-backtestu.html">kontrolní seznam backtestu</a>.</p>
+<p><b>Příště (lekce 4):</b> paper účet u IBKR a první testovací příkaz z Pythonu, nebo AI jako pomocník při tvorbě strategie – podle toho, co tě víc láká.</p>
+
+<footer>Jsem tvůj učitel – ptej se: „proč 0,1 %?", „jak počítat daň do backtestu?", „jak udělat walk-forward?".</footer>
+</main></body></html>

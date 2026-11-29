@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slovník – backtest a obchodování</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<h1>Slovník: jazyk backtestu</h1>
+<p class="sub">Pojmy potřebné k čtení skriptů. Příklad se čtyřmi cenami: <code>code/06_priklad_4_dny.py</code>.</p>
+<table>
+<tr><th>Pojem</th><th>Co to je</th></tr>
+<tr><td><b>Signál</b></td><td>Rozhodnutí vypočtené z dat daného dne: 1 = chci být v trhu, 0 = chci být v hotovosti. Je to <i>stav</i> (dokud trvá 1, držím), ne jednorázový povel.</td></tr>
+<tr><td><b>Pozice</b></td><td>Co skutečně držím ten den. Je to signál posunutý o den (<code>shift(1)</code>): rozhodnu na zavíračce, pozice platí od dalšího dne.</td></tr>
+<tr><td><b>Vstup / výstup</b></td><td>Den, kdy se pozice změní z 0 na 1 (nákup) / z 1 na 0 (prodej).</td></tr>
+<tr><td><b>Výnos (return)</b></td><td>Změna ceny za den jako zlomek (0,10 = +10 %). Strategie jím „vydělává" jen ve dnech, kdy má pozici 1.</td></tr>
+<tr><td><b>Obchod</b></td><td>Jeden nákup nebo jeden prodej. Celý cyklus nákup + prodej jsou dva obchody.</td></tr>
+<tr><td><b>Transakční náklad</b></td><td>Cena za provedení obchodu: provize brokera + <b>spread</b> (rozdíl mezi nákupní a prodejní cenou) + <b>skluz</b> (cena se mezi rozhodnutím a provedením pohne). V skriptech zjednodušeně 0,1 % z hodnoty obchodu při každé změně pozice.</td></tr>
+<tr><td><b>Držení</b></td><td>Pokračující pozice 1 po více dnech. Neplatí se nic navíc, jen se dál přičítá denní výnos.</td></tr>
+<tr><td><b>Nerealizovaný / realizovaný zisk</b></td><td>Zisk dokud držím jen „na papíře" / zisk po prodeji. Daň (<a href="../lessons/0001-mapa-a-ceska-pravidla.html">lekce 1</a>) se týká až prodeje; backtest ale počítá průběžnou hodnotu.</td></tr>
+<tr><td><b>Obrat (turnover)</b></td><td>Kolik se obchoduje. Víc změn pozice = víc nákladů a rychlejší dosažení limitu 100 000 Kč příjmů.</td></tr>
+<tr><td><b>Equity křivka</b></td><td>Hodnota účtu v čase = součin <code>(1 + denní výnos)</code>.</td></tr>
+<tr><td><b>Max drawdown</b></td><td>Největší propad od dosavadního vrcholu equity křivky.</td></tr>
+<tr><td><b>Benchmark</b></td><td>Srovnávací varianta, zde „kup a drž" index.</td></tr>
+<tr><td><b>In-sample / out-of-sample</b></td><td>Data, na kterých ladím / data, která jsem při ladění neviděl(a).</td></tr>
+<tr><td><b>Overfitting</b></td><td>Přizpůsobení pravidel minulosti, které se nezobecní.</td></tr>
+<tr><td><b>Vidění do budoucnosti (look-ahead)</b></td><td>Použití informace, kterou jsem v době rozhodnutí neměl(a). Opravuje se posunem signálu.</td></tr>
+</table>
+</main></body></html>
