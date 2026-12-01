@@ -1,0 +1,8 @@
+/* Znovupoužitelný komponent pro jednoduchý graf příčin a následků. */
+.graf{margin:1.5rem 0;padding:1rem;border:1px solid var(--rule);border-radius:4px}
+.graf-rad{display:flex;align-items:center;gap:.55rem;margin:.55rem 0;flex-wrap:wrap}
+.graf-uzel{border:1px solid var(--accent);border-radius:4px;padding:.3rem .7rem;font-size:.95rem;background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.graf-uzel.vystup{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.graf-sipka{color:var(--muted);font-size:.9rem;white-space:nowrap}
+.graf-legenda{font-size:.85rem;color:var(--muted);margin:.8rem 0 0}
+@media print{.graf-uzel{border-color:#666}.graf{border-color:#999}}

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lekce 10 – Který titul tě zajímá</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<p class="sub">Lekce 10 · cca 20 minut · navazuje na <a href="0009-brokeri-a-ucits.html">lekci 9</a></p>
+<h1>Který titul tě zajímá? Vyber ho jako hypotézu, ne jako tip</h1>
+<p class="sub">Cíl: vybereš jeden UCITS fond, kterému rozumíš a který umíš koupit za svůj kapitál, a nastavíš forward test.</p>
+
+<div class="warn">Výuka, ne investiční poradenství ani doporučení konkrétního fondu. Žádný titul není jistý. Reálné peníze jen po tvém výslovném rozhodnutí.</div>
+<div class="note"><b>Nejdřív si přečti <a href="0011-co-je-etf.html">základní lekci o ETF</a>.</b> Tahle lekce předpokládá, že už víš, co ETF je.</div>
+
+<h2>1. Proč nezačínat „akcií, která se líbí"</h2>
+<p>Při kapitálu 10 000 Kč je jedna firma příliš mnoho vajec v jednom koši: jediná špatná zpráva může smazat polovinu účtu. Navíc backtesty z <a href="0003-prvni-backtest.html">lekce 3</a>, <a href="0007-kratkodoba-strategie-naklady-dan.html">7</a> a <a href="0008-momentum-a-rozhodnuti.html">8</a> ukázaly totéž: žádná jednoduchá pravidla na nevidených datech neporazila „kup a drž". Další ladění parametrů by byl jen overfitting.</p>
+<p>Takže nehledáme vítěze. Hledáme <b>jeden titul, o kterém umíš říct, co drží a proč ho vůbec zkoušíš</b>. To je hypotéza, ne předpověď – a hypotézu lze testovat dopředu.</p>
+
+<h2>2. Tři kroky: zájem → index → konkrétní fond</h2>
+<p>Postup podle příručky <a href="https://www.justetf.com/en/academy/make-the-right-etf-selection.html">justETF: Make the right ETF selection</a> (primární zdroj této lekce):</p>
+<table>
+<tr><th>Krok</th><th>Otázka</th><th>Už z našich dat</th></tr>
+<tr><td>1. Třída aktiv</td><td>Akcie, dluhopisy, zlato? Kolik procent portfolia?</td><td>šestice z lekce 8</td></tr>
+<tr><td>2. Index</td><td>Široký trh, nebo úzká oblast? Čím užší, tím větší riziko.</td><td>SPY ≈ 500 firem, QQQ ≈ 100 firem Nasdaqu</td></tr>
+<tr><td>3. Fond</td><td>UCITS, ISIN, TER, velikost fondu, stáří, cena kusu</td><td>SXR8.DE (ISIN IE00B5BMR087)</td></tr>
+</table>
+<p>Zájem přitom může být úplně obyčejný: „chci vědět, co je v indexu, který sleduje". justETF doporučuje široké indexy pro rozložení rizika; úzké tematické fondy jsou rizikovější. Podrobnosti o fondu najdeš v <a href="https://www.justetf.com/en/etf-profile.html?isin=IE00B5BMR087">profilu podle ISIN</a>.</p>
+
+<h2>3. Pět čísel, která rozhodnou, zda to vůbec koupíš</h2>
+<table>
+<tr><th>Číslo</th><th>Proč ho hledat</th></tr>
+<tr><td>TER (roční poplatek fondu)</td><td>Opakuje se každý rok a odečítá se z výnosu; neobsahuje provizi brokerovi ani daň.</td></tr>
+<tr><td>Velikost fondu a stáří</td><td>justETF jako orientaci uvádí fond nad 100 mil. a alespoň 1 rok historie; menší a nové fondy mohou zaniknout.</td></tr>
+<tr><td>Cena jednoho kusu</td><td>Bez zlomků kusů je tvrdým filtrem – viz výpis níže.</td></tr>
+<tr><td>Spread a zlomky</td><td>Rozdíl nákup/prodej a možnost koupit část kusu; obě hodnoty jsou u brokera, ne v backtestu.</td></tr>
+<tr><td>Daně z dividend</td><td>„Akumulující" fond dividendy přidává do ceny, „vyplácející" vyplácí. Srážkovou daň ze zahraničních dividend jsme zatím neověřili – necháme si ji na zvláštní lekci.</td></tr>
+</table>
+<p>Skript <a href="../code/10_kolik_kusu.py"><code>code/10_kolik_kusu.py</code></a> (spusť po aktivaci prostředí podle <a href="../code/README.md"><code>code/README.md</code></a>) ukáže, kolik celých kusů ze 5 000 Kč zbude:</p>
+<pre><code>python code/10_kolik_kusu.py 5000 24.40
+
+5000 Kč = 205 EUR při kurzu 24.40 Kč/EUR
+SXR8.DE   S&amp;P 500      719.18 EUR  -> 0 kusů
+SXRV.DE   Nasdaq 100  1397.00 EUR  -> 0 kusů
+EUNK.DE   Evropa        105.12 EUR  -> 1 kus
+IS3N.DE   Rozvíjející    43.49 EUR  -> 4 kusy
+IS04.DE   Dluhopisy       2.79 EUR  -> 73 kusů
+PPFB.DE   Zlato (ETC)    64.34 EUR  -> 3 kusy</code></pre>
+<p class="note">Ceny jsou orientační z 29. 11. 2026 a skutečnost se liší. PPFB je <b>ETC, ne UCITS fond</b>. Pevný poplatek brokera z lekce 9 u levného kusu bolí víc než u drahého – vždy ho přepočítej na procento z příkazu.</p>
+
+<h2>4. Napiš svou hypotézu dvěma větami</h2>
+<p>Aby výběr nebyl jen pocit, doplň větu, která se dá přezkoušet:</p>
+<pre><code>Držím [fond], protože sleduje [index] a rozumím tomu, co obsahuje: ...
+Mýlil(a) jsem se, když ... (např. za 3 měsíce zaostane za kup a drž indexu).</code></pre>
+<p>Nechat si index vysvětlit AI je v pořádku (<a href="0005-ai-jako-kriticky-revizor.html">lekce 5</a>), ale seznam firem a poplatky ověř v profilu fondu a u brokera. AI si může pamatovat minulost a přísně chybět.</p>
+
+<h2>5. Forward test místo dalšího backtestu</h2>
+<p>Minulá data jsme už „prohledali" dost. Další test na nich by přestal být nevidený. Teď udělej opak:</p>
+<ul>
+<li>Vybraný fond sleduj v paper účtu nebo v jednoduché tabulce <b>tři měsíce</b> – bez reálných peněz.</li>
+<li>Jednou měsíčně zapiš datum, cenu, rozhodnutí a důvod <b>dřív</b>, než se cena vyvíjí dál.</li>
+<li>Na konci porovnej s laťkou z <a href="0002-brokeri-a-prvni-data.html">lekce 2</a> (kup a drž) a s <a href="../reference/rozhodnuti-realne-penize.html">kontrolním seznamem rozhodnutí</a>.</li>
+</ul>
+<p>Paper účet Alpaca je americký; UCITS fondy v některém evropském paper účtu (např. Trading 212 demo) musíš nejdřív ověřit. Když demo není, stačí tabulka – pořád jde o dopředný test, ne o obchod.</p>
+
+<h2>6. Zkouška</h2>
+<div class="quiz" data-src="#quiz-data"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"Proč je u 10 000 Kč rizikové koupit jednu firmu podle pocitu?","a":["Jedna firma může ztratit polovinu a celý kapitál je v ní.","Akcie mají v ČR vyšší daň než fondy a nelze je prodat.","Brokerské API neumí obchodovat jednotlivé akcie vůbec.","Jedna akcie se nikdy nevyvíjí lépe než široký index."],"c":0,"why":"Koncentrace do jedné pozice je hlavní riziko malého účtu."},
+{"q":"Které číslo v profilu fondu je opakujícím se ročním nákladem?","a":["TER se odečítá z výnosu fondu každý rok.","Počet příkazů, které zaplatíš brokerovi za rok.","Rozdíl mezi nákupní a prodejní cenou v jednom okamžiku.","Počet firem v indexu, které fond drží."],"c":0,"why":"TER neobsahuje provizi brokerovi ani daně – je to jen náklad fondu."},
+{"q":"Fond stojí 719 EUR za kus a ty máš 205 EUR. Co uděláš?","a":["Bez zlomků kus nekoupíš; hledej levnější kus nebo jiný fond.","Koupíš 0,28 kusu přes běžný market příkaz.","Počkeš, až cena klesne přesně na 205 EUR.","Koupíš celý kus na margin a dluh necháš stranou."],"c":0,"why":"Bez zlomků je cena jednoho kusu tvrdý filtr; margin je riziko."},
+{"q":"Proč po neúspěšných backtestech zkusit forward test v paper účtu?","a":["Nová data nebyla použita k ladění, takže výsledek není přizpůsobený.","Paper účet má nižší daně než ostrý účet.","Backtest na minulosti vždy přesně předpoví budoucnost.","Forward test nepotřebuje žádná data ani pravidla."],"c":0,"why":"Dopředný test na neviděných datech je jediná zbylá poctivá zkouška."}
+]</script>
+<script src="../assets/quiz.js"></script>
+
+<h2>7. Úkol</h2>
+<ul>
+<li>Spusť <code>python code/10_kolik_kusu.py</code> se svým kapitálem na jednu pozici a aktuálním kurzem.</li>
+<li>Vyber <b>jeden</b> kandidát: ověř ISIN, TER, velikost, stáří v justETF a cenu kusu, spread a zlomky u konkrétního brokera.</li>
+<li>Napiš mi svou dvouvětou hypotézu a jednu větu, proč si myslíš, že ji umíš otestovat. Rozhodnutí o penězích zůstává na tobě.</li>
+</ul>
+<p>Číst dál: <a href="https://www.justetf.com/en/academy/make-the-right-etf-selection.html">justETF – výběr ETF ve 3 krocích</a> (primární zdroj) a <a href="../reference/brokeri-poplatky.html">tahák poplatků</a>. Komunitu, kde si hypotézu nechat zkritizovat, teprve vybereme (viz <code>RESOURCES.md</code>).</p>
+<p><b>Příště (lekce 11):</b> daně ze zahraničních dividend a akumulující vs. vyplácející fondy – ověřené ze zdrojů, ne z paměti.</p>
+<footer>Jsem tvůj učitel – ptej se: „proč zrovna tento index?", „co mi v profilu fondu uniklo?", „je moje hypotéza vůbec testovatelná?".</footer>
+</main></body></html>

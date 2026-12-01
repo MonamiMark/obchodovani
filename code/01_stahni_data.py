@@ -1,6 +1,6 @@
 """Lekce 2: stáhni denní data a spočítej benchmark "kup a drž".
 
-Spuštění:  code\\.venv\\Scripts\\python code\\01_stahni_data.py [TICKER] [ROKY]
+Spuštění (po aktivaci prostředí, viz code/README.md):  python code/01_stahni_data.py [TICKER] [ROKY]
 Příklad:   ... 01_stahni_data.py SPY 10
 Data jdou z Yahoo Finance přes neoficiální knihovnu yfinance -> jen na učení, ne na reálné obchodování.
 """

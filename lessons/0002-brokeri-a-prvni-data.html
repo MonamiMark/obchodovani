@@ -24,9 +24,9 @@
 
 <h2>3. Úkol: první data a benchmark</h2>
 <p>Pro učení stačí zdarma data z Yahoo Finance přes knihovnu <code>yfinance</code>. Je neoficiální, takže na reálné obchodování nestačí, na první backtesty ano. Skript je připravený v <code>code/01_stahni_data.py</code>:</p>
-<pre><code>py -3.13 -m venv code\.venv
-code\.venv\Scripts\python -m pip install yfinance pandas
-code\.venv\Scripts\python code\01_stahni_data.py SPY 10</code></pre>
+<p>Virtuální prostředí už je připravené; pokud ho zakládáš znovu, postup pro mac i Windows je v <a href="../code/README.md"><code>code/README.md</code></a>. Po aktivaci prostředí jsou příkazy stejné na obou systémech:</p>
+<pre><code>python -m pip install yfinance pandas
+python code/01_stahni_data.py SPY 10</code></pre>
 <p>Moje spuštění (25. 11. 2026) vypsalo: za 10 let +280 %, tedy ~14,3 % ročně, nejhorší propad od vrcholu −33,7 %. Tvoje čísla se mohou lišit (jiné datum).</p>
 <div class="note">Proč právě tohle číslo? Je to <b>laťka</b>. Každá strategie, kterou v příštích lekcích napíšeš, musí po poplatcích a daních porazit tuhle nudnou variantu, jinak je zbytečná. Zároveň ukazuje <b>max drawdown</b>: i „vítězná" varianta v historii propadla o třetinu. Zkoušej taky jiné tickery, třeba <code>VWCE.DE</code> (světový UCITS ETF dostupný z Evropy). <b>Doplněno v lekci 8:</b> americké ETF jako SPY drobný investor v EU obvykle nekoupí (pravidla PRIIPs); viz <a href="0008-momentum-a-rozhodnuti.html">lekce 8</a>.</div>
 

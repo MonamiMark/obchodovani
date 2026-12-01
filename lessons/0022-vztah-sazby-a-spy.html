@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lekce 22 – Otestujeme hranu grafu: sazba → SPY</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<p class="sub">Lekce 22 · cca 15 minut · navazuje na <a href="0021-rozhodnuti-fedu.html">lekci 21</a></p>
+<h1>Otestujeme hranu grafu: sazba → SPY</h1>
+<p class="sub">Cíl: změřit jednu hranu našeho grafu dřív, než přidáme další uzly.</p>
+
+<div class="warn">Výuka, ne investiční poradenství. Žádné obchodní pravidlo, žádné reálné příkazy. Korelace neumí určit příčinu ani směr šipky.</div>
+
+<h2>1. Proč zrovna tahle hrana</h2>
+<p>V grafu máme šipku <b>sazba → S&amp;P 500</b> s očekáváním: „když sazby rostou, akcie klesají". Postavili jsme tři vrstvy dat (cenu, sazbu, jednání Fedu), ale samotnou hranu jsme nikdy nezměřili. Přidávat další uzly, aniž bychom věděli, jestli tahle první hrana drží, by bylo stavění na písku.</p>
+<p>Měříme <code>zmena_sazby</code> – denní změnu výnosu desetileté státní půjčky z lekce 18, v procentních bodech – proti <code>vysledek</code>, tedy dennímu výnosu SPY. Zkoušíme dvě varianty:</p>
+<ul>
+<li><b>stejný den</b>: sazba a SPY ze stejného closingového dne – jak spolu pohybují,</li>
+<li><b>včerejší den</b>: změna sazby včera proti výnosu SPY dnes – jestli by to vůbec předpovědělo cenu.</li>
+</ul>
+
+<h2>2. Korelace na čtyřech řádcích</h2>
+<p><b>Korelace</b> je číslo od −1 do +1, které říká, jak spolu dvě řady chodí. <b>+1</b> = obě rostou a klesají dokonale spolu, <b>−1</b> = jedna roste, když druhá klesá, <b>0</b> = žádný lineární vzorec. Zatím si představ jen „kladná = spolu, záporná = proti sobě".</p>
+<p>Naši malou tabulku už známe z testu: <code>x = [1, 2, 3, 4]</code> (změna sazby), <code>y = [1, 3, 2, 4]</code> (výnos SPY).</p>
+<table>
+<tr><th>Den</th><th>x – změna sazby</th><th>y – výnos SPY</th></tr>
+<tr><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>2</td><td>2</td><td>3</td></tr>
+<tr><td>3</td><td>3</td><td>2</td></tr>
+<tr><td>4</td><td>4</td><td>4</td></tr>
+</table>
+<p>Čísla nejsou dokonalá (den 3 vypadává), ale když x roste, y má taky tendenci růst. <code>x.corr(y)</code> vrátí <b>+0,8</b>. Kdybychom prohodili sloupce a napsali <code>y.corr(x)</code>, dostaneme zase +0,8 – korelace je <b>symetrická</b>. Proto z ní nikdy nepoznáme, kdo je příčina a kdo následek. To je přesně důvod, proč nám nestačí k orientaci šipky v grafu.</p>
+<p class="note"><code>v["zmena_vcera"] = v["zmena_sazby"].shift(1)</code> posune sazbu o jeden řádek dolů, takže první den nemá včerejší hodnotu. <code>dropna()</code> pak takový řádek vyhodí – proto má včerejší pár o jeden den méně (2492 místo 2493).</p>
+
+<h2>3. Ladicí a nevidená část</h2>
+<p>Rozdělíme data na <b>ladicí část</b> do konce roku 2022 (1522 dnů) a <b>nevidenou část</b> od 1. 1. 2023 (972 dnů). Hypotézu „sazba nahoru, akcie dolů" jsme si přinesli z teorie, ne z nevidené části – takže ta nám může sloužit jako kontrola, jestli nález obstojí jinde než tam, kde jsme se na něj dívali.</p>
+<p>Výsledek (v závorce počet použitých dnů):</p>
+<table>
+<tr><th>Pár</th><th>Všechna data</th><th>Ladicí ≤ 2022</th><th>Nevidená ≥ 2023</th></tr>
+<tr><td>stejný den</td><td>+0,108 (2493)</td><td><b>+0,189</b> (1521)</td><td>−0,029 (972)</td></tr>
+<tr><td>včerejší den</td><td>−0,046 (2492)</td><td>−0,078 (1520)</td><td>+0,007 (972)</td></tr>
+</table>
+<p>Čteme to pomalu. Naše hypotéza čekala <b>zápornou</b> korelaci. Místo toho:</p>
+<ul>
+<li><b>Stejný den je kladná</b> – v ladicí části docela zřetelně (+0,189), v nevidené skoro nula (−0,029). Den, kdy sazba rostla, míval SPY spíš taky růst, ne pokles.</li>
+<li><b>Včerejší den je v ladicí části mírně záporná</b> (−0,078), což vypadá jako naděje pro teorii. Ale v nevidené části je <b>+0,007</b> – tedy nic. Náznak se rozplynul.</li>
+</ul>
+<p>První vysvětlení kladného znaménka je prosté: <b>společná příčina</b>. Když přijde dobrá zpráva o ekonomice, mohou růst zároveň sazby (trh čeká víc růstu a přehodnocuje inflaci) i akcie (firmám se daří lépe). Obě řady pak „chodí spolu", přestože jedna druhou nezpůsobila. Další uzel grafu – třeba zisky firem – by mohl být tím třetím, který obě táhne. Ale to je pořád jen hypotéza.</p>
+
+<h2>4. Stabilita po letech</h2>
+<p>Ještě se podíváme rok za rokem. Kdyby byl vztah skutečný a stálý, mělo by znaménko držet.</p>
+<table>
+<tr><th>Rok</th><th>2016</th><th>2017</th><th>2018</th><th>2019</th><th>2020</th><th>2021</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>2026</th></tr>
+<tr><td>corr (stejný den)</td><td>−0,076</td><td>+0,374</td><td>+0,354</td><td><b>+0,515</b></td><td>+0,472</td><td>+0,102</td><td><b>−0,175</b></td><td>−0,072</td><td>−0,071</td><td>+0,130</td><td>−0,157</td></tr>
+<tr><td>dnů</td><td>22</td><td>250</td><td>249</td><td>250</td><td>251</td><td>250</td><td>249</td><td>249</td><td>250</td><td>248</td><td>225</td></tr>
+</table>
+<p>Z +0,515 v roce 2019 do −0,175 v roce 2022 a znovu do +0,130 v roce 2025. Znaménko se <b>celkem čtyřikrát obrací</b>. Také všimni, že i velké hodnoty jako +0,515 znamenají jen „spolu", ne „sazba to způsobila", a 22 dnů roku 2016 je málo na jakýkoliv pevný závěr.</p>
+
+<h2>5. Co s grafem</h2>
+<p>Hranu <b>nezavrhujeme jako myšlenku, ale nemáme ji podloženou daty</b>. Zjistili jsme tři věci: směr je opačný, než jsme čekali; jednorázový náznak z ladicí části v nevidené neobstál; a znaménko se po letech převrací. S touto sadou dat neumíme říct „sazba pohybuje SPY" – umíme jen říct, že se obě řady občas hýbou společně.</p>
+<p>Praktický důsledek je klidný: <b>žádné obchodní pravidlo</b>. Kdybychom z +0,189 udělali „kupuj, když sazba roste", v nevidené části bychom měli korekci −0,029 a nic by nám to neřeklo o riziku. Zůstáváme u grafu jako u mapy hypotéz, ne jako u stroje na signály.</p>
+
+<h2>6. Zkouška</h2>
+<div class="quiz" data-src="#quiz-data"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"Co říká kladná korelace +0,189 v ladicí části?","a":["Když sazba rostla, výnos SPY měl v průměru taky růst.","Sazba rostla a výnos SPY klesal, jak jsme čekali.","Korelace dokazuje, že sazba způsobila výnos SPY.","Obě čísla byla vždy stejná, takže je to chyba v datech."],"c":0,"why":"Kladné znaménko znamená společný pohyb, v rozporu s hypotézou; směr ani příčinu to neukazuje."},
+{"q":"Proč dělíme data na ladicí a nevidenou část?","a":["Abychom ověřili nález i na datech, která jsme nevyužili.","Abychom měli méně řádků a výpočet byl výrazně rychlejší.","Protože se v červnu a v prosinci sazby chovají úplně jinak.","Aby se průměrný výnos SPY v obou částech vyrovnal nule."],"c":0,"why":"Nevidená část je kontrola, ne ladění; bez ní bychom mohli věřit náhodné shodě."},
+{"q":"Korelace stejného dne je +0,515 v roce 2019 a −0,175 v roce 2022. Co to znamená?","a":["Směr vztahu není stabilní, takže z něj nelze udělat pravidlo.","Data z roku 2019 byla stažena špatně a data z roku 2022 správně.","Sazba v roce 2019 klesala a v roce 2022 naopak výrazně rostla.","Korelace se prý nikdy nemění, takže jde o chybu ve výpočtu."],"c":0,"why":"Převracení znaménka po letech je přesně ten důvod, proč se na jedno číslo nespoléhat."}
+]</script>
+<script src="../assets/quiz.js"></script>
+
+<h2>7. Úkol</h2>
+<ul>
+<li>Spusť <code>python code/22_vztah.py</code> a <code>python code/test_22_vztah.py</code>.</li>
+<li>Výpis spouštěče teď obsahuje i malou tabulku. Vysvětli na jejích čtyřech řádcích, proč <code>x.corr(y)</code> vrátí +0,8 a proč <code>y.corr(x)</code> vrátí totéž.</li>
+</ul>
+<p><b>Příště:</b> máme změřenou jednu hranu a víme, že korelace nestačí na orientaci šipky. Rozhodneme, jestli vůbec přidávat další uzly, nebo jestli je třeba změnit způsob, jakým graf testujeme.</p>
+<footer>Jsem tvůj učitel – ptej se: „je to korelace, nebo kauzalita?", „obstálo to i v nevidené části?", „drží znaménko rok od roku?".</footer>
+</main></body></html>

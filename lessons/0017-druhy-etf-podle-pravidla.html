@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lekce 17 – Druhy ETF podle pravidla indexu</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<p class="sub">Lekce 17 · cca 10 minut · navazuje na <a href="0016-proudy-a-pravidlo-fondu.html">lekci 16</a> a na tvé upřesnění cíle</p>
+<h1>Druhy ETF: co fond drží, určuje co ho ovlivní</h1>
+<p class="sub">Cíl: dostat do ruky mapu druhů ETF a pochopit, proč každý typ potřebuje jiný graf příčin.</p>
+
+<div class="warn">Výuka, ne investiční poradenství. Žádné konkrétní fondy ani reálné příkazy.</div>
+
+<h2>1. Druhy ETF se neřídí jménem, ale pravidlem</h2>
+<p>Už víš, že ETF je fond, který kopíruje index. Rozdíl mezi druhy ETF je v <b>pravidlu indexu</b> – v tom, jakou sadu věcí má fond držet. A právě to určuje, co ho může ovlivnit. Fond držící ropu nebude reagovat na to samé jako fond držící stovky firem z celého světa.</p>
+<p>Primární zdroj této mapy: <a href="https://justetf.com/en/academy/3-types-of-etfs.html">justETF Academy – 3 types of ETFs every investor should know about</a> (1. 11. 2024, ověřeno 29. 11. 2026).</p>
+
+<h2>2. Tři velké rodiny</h2>
+<table>
+<tr><th>Rodina</th><th>Co fond drží</th><th>Co ho může ovlivnit</th></tr>
+<tr><td><b>Akciový</b></td><td>Akcie firem</td><td>Zisky firem, úrokové sazby, ekonomika, měnové kurzy</td></tr>
+<tr><td><b>Dluhopisový</b></td><td>Dluhopisy, tedy půjčky státům a firmám</td><td>Úroková sazba, inflace, riziko, že dlužník neplatí</td></tr>
+<tr><td><b>Komoditní</b> (říká se mu i <b>ETC</b>)</td><td>Suroviny, např. zlato nebo ropa</td><td>Nabídka a poptávka, počasí, války, kurz dolaru</td></tr>
+</table>
+<p class="note"><b>Dluhopis</b> je papír, kterým půjčuju peníze. <b>Úroková sazba</b> je cena půjčky – když stoupne, je výhodnější peníze půjčit než držet akcie. <b>Inflace</b> znamená, že za stejné peníze koupím méně věcí. <b>Kurz</b> je poměr dvou měn. <b>ETC</b> je obdoba ETFu pro suroviny; někdy drží skutečné zlato, jindy smlouvy o budoucí dodávce.</p>
+
+<h2>3. Akciové ETF se dělí dál – podle toho, jak vybírají firmy</h2>
+<table>
+<tr><th>Druh</th><th>Pravidlo</th><th>Co přidává do grafu příčin</th></tr>
+<tr><td>Široký (celotržní)</td><td>Stovky firem, bez výběru tématu</td><td>Složení se mění pomalu; hlavně sazby a zisky</td></tr>
+<tr><td>Geografický</td><td>Firmy z jedné země nebo regionu</td><td>Místní ekonomika, politika, měna</td></tr>
+<tr><td>Odvětvový</td><td>Firmy z jednoho oboru</td><td>Cena klíčové suroviny, regulace oboru</td></tr>
+<tr><td>Tematický</td><td>Firmy spojené s tématem napříč obory</td><td>Adopce tématu a to, kdo se do tématu počítá</td></tr>
+<tr><td>Faktorový</td><td>Firmy podle jednoduchého pravidla, např. vysoká dividenda</td><td>Změny ve výplatě a ve výběru firem</td></tr>
+</table>
+<p><b>Dividenda</b> je část zisku, kterou firma rozdá akcionářům. Celou tabulku najdeš v referenci <a href="../reference/druhy-etf.html"><code>reference/druhy-etf.html</code></a>.</p>
+
+<h2>4. Co to má společného s grafem</h2>
+<p>Každý typ ETF = jiný soubor uzlů. U tematického sleduješ adopci a změny složení; u dluhopisového úroky. Ale graf sám čísla nevyrobí. Každý uzel musí dostat čtyři údaje:</p>
+<pre><code>měřítko  |  zdroj  |  datum zveřejnění  |  směr (+ / −)</code></pre>
+<p>Příklad pro široký akciový index:</p>
+<table>
+<tr><th>Uzel</th><th>Měřítko</th><th>Zdroj</th><th>Směr (hypotéza)</th></tr>
+<tr><td>Sazba centrální banky</td><td>Sazba v %</td><td>Centrální banka, měsíčně</td><td>Vyšší sazba → tlak na akcie</td></tr>
+<tr><td>Zisky firem</td><td>Zisk připadající na jednu akcii</td><td>Výkazy firem, čtvrtletně</td><td>Vyšší zisk → vyšší cena</td></tr>
+</table>
+<p>Všimni si slova <b>hypotéza</b>. Hrany v grafu jsou tvrzení, která teprve ověříme – ne fakta. Podléhají stejné kontrole jako cenová pravidla v <a href="0014-od-korelace-k-pravidlu.html">lekci 14</a>: rozdělení na ladicí a nevidenou část a <a href="0013-jeden-rok-nedela-pravidlo.html">vyřazení každého roku</a>.</p>
+<p>A ještě jedna praktická věc: u sazby centrální banky máme desítky let měsíčních dat. U adopce AI byly jen <a href="0016-proudy-a-pravidlo-fondu.html">tři roční body</a>. Na první graf se hodí vstup, který se opakuje často – jinak se k testu nikdy nedostaneme.</p>
+
+<h2>5. Zkouška</h2>
+<div class="quiz" data-src="#quiz-data"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"Co určuje, které vlivy na ETF vůbec připadají v úvahu?","a":["Pravidlo indexu: co fond drží.","Datum, kdy byl fond založen.","Počet obchodů za poslední den.","Jméno správce fondu na webu."],"c":0,"why":"Pravidlo indexu rozhoduje o složení a tím i o tom, co cenu může ovlivnit."},
+{"q":"U tematického ETF se proud ve společnosti projeví nejdřív kde?","a":["V seznamu firem, které fond drží.","V počtu titulků, které noviny píší.","V kurzu měny, ve které fond obchoduje.","V datech, kdy vznikl správce fondu."],"c":0,"why":"Tematický fond nejdřív změní to, kdo splňuje jeho pravidlo."},
+{"q":"Proč graf příčin sám z nich neudělá čísla?","a":["Každý uzel potřebuje měřítko, zdroj a datum.","Každý uzel potřebuje hezký barevný rámeček.","Každý uzel potřebuje souhlas správce fondu.","Každý uzel potřebuje dlouhý popisný název."],"c":0,"why":"Bez měřítka, zdroje a data je uzel jen příběh, který nelze změřit."}
+]</script>
+<script src="../assets/quiz.js"></script>
+
+<h2>6. Úkol</h2>
+<p>Vyber <b>jeden typ ETF</b>, na kterém postavíme první graf příčin a následků. Můj tip je široký akciový index – ne proto, že by byl nejzajímavější, ale proto, že jeho hlavní vstupy (úroková sazba, zisky firem) mají dlouhou řadu dat, takže se na nich dá něco skutečně změřit. Tematický fond je bližší tvému původnímu příkladu, ale hned bychom se vrátili ke třem ročním bodům.</p>
+<p>Napiš mi název typu nebo číslo řádku z tabulky. Podle toho nakreslíme první graf s konkrétními uzly.</p>
+<footer>Jsem tvůj učitel – ptej se: „co přesně fond drží?", „odkud toto číslo beru a kdy vyšlo?", „je tahle hrana hypotéza nebo důkaz?".</footer>
+</main></body></html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lekce 21 – Rozhodnutí Fedu, ne jen kalendář</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<p class="sub">Lekce 21 · cca 16 minut · navazuje na <a href="0020-prirozeny-experiment.html">lekci 20</a></p>
+<h1>Rozhodnutí Fedu, ne jen kalendář</h1>
+<p class="sub">Cíl: přidat to, co Fed skutečně udělal, a zkusit odhadnout, kdy trh musel přehodnotit očekávání.</p>
+
+<div class="warn">Výuka, ne investiční poradenství. Žádné obchodní pravidlo, žádné reálné příkazy. Očekávání trhu před jednáním nemáme – odhadujeme je jen nepřímo.</div>
+
+<h2>1. Co nám chybělo</h2>
+<p>V lekci 20 jsme znali <i>kdy</i> Fed jedná, ale ne <i>co</i> rozhodl. Kalendář je navíc dopředu známý, takže označení „den jednání" bylo jen proxy. Dnes přidáváme dvě nové řady z <a href="https://fred.stlouisfed.org/series/DFEDTARU">FRED</a>:</p>
+<ul>
+<li><b>DFEDTARU</b> – horní hranice cílového pásma sazby federálních fondů. Fed neřídí jedno číslo, ale pásmo; tohle je jeho horní konec. Je to <b>skutečné rozhodnutí</b>, ne názor trhu.</li>
+<li><b>DGS2</b> – výnos dvouleté státní půjčky. Dvouletá sazba je na rozdíl od desetileté citlivější na to, co Fed právě řekl.</li>
+</ul>
+<p><b>Federální fondy</b> jsou krátkodobé půjčky mezi bankami; Fed jim určuje pásmo úroku. Změnu pásma čteme v bazických bodech (1 b.b. = 0,01 %).</p>
+
+<h2>2. Jedno datum navíc, které láme hlavu</h2>
+<p>FRED zaznamená nový cíl až dnem <b>účinnosti</b>, tedy obvykle <b>den po oznámení</b>. Když Fed 28. 1. 2026 ve 14:00 oznámí zvýšení, FRED ho do řady napíše až 29. 1. Musíme ho tedy posunout o den zpět – ne proto, že bychom to věděli dopředu, ale proto, že rozhodnutí už bylo včera ve 14:00 veřejné.</p>
+<p>Na čtyřdenní tabulce (středa je jednání):</p>
+<table>
+<tr><th>Den</th><th>SPY</th><th>10letá sazba</th><th>Cíl Fedu ve FRED</th><th>2letý výnos</th><th>Jednání?</th></tr>
+<tr><td>Pondělí</td><td>100</td><td>4,00</td><td>4,00</td><td>3,50</td><td>Ne</td></tr>
+<tr><td>Úterý</td><td>101</td><td>4,02</td><td>4,00</td><td>3,52</td><td>Ne</td></tr>
+<tr><td><b>Středa</b></td><td>99</td><td>4,15</td><td>4,00</td><td>3,75</td><td><b>Ano</b></td></tr>
+<tr><td>Čtvrtek</td><td>100</td><td>4,14</td><td><b>4,25</b></td><td>3,76</td><td>Ne</td></tr>
+</table>
+<p>Řádek <code>v["zmena_cil_bp"] = (cil.diff().shift(-1) * 100).round(0)</code> vezme rozdíl 4,25 − 4,00 = 0,25 a <code>shift(-1)</code> ho přiřadí ke středě. Výsledek: <b>+25 b.b. ve středu</b>. Dvouletý výnos stoupl ze 3,52 na 3,75, tedy o <b>23 b.b.</b> – to je naše měřítko přehodnocení.</p>
+<p class="note"><code>shift(1)</code> z minulé lekce posouval hodnotu <b>dolů do budoucnosti</b>. <code>shift(-1)</code> dělá pravý opak – posouvá ji <b>nahoru do minulosti</b>. Tady je to správně, protože se jen opravuje administrativní datum účinnosti.</p>
+
+<h2>3. Jak dělíme jednání</h2>
+<p>Dvěma jednoduchými pravidly:</p>
+<table>
+<tr><th>Sloupec</th><th>Pravidlo</th><th>Co znamená</th></tr>
+<tr><td><code>skupina</code></td><td>změna cíle ≥ +25 b.b. → zvýšení; ≤ −25 b.b. → snížení; jinak beze změny</td><td>Co Fed udělal</td></tr>
+<tr><td><code>prekvapeni_2y</code></td><td>abs(Δ 2letého výnosu) ≥ 10 b.b.</td><td>Trh musel výrazně přehodnotit</td></tr>
+</table>
+<p>Hranice 25 b.b. odpovídá obvyklému kroku Fedu, 10 b.b. je <b>naše volba</b>, ne oficiální hranice překvapení.</p>
+
+<h2>4. Co ukázala data</h2>
+<p>Z 82 jednání v našich datech:</p>
+<table>
+<tr><th>Co Fed udělal</th><th>Dnů</th><th>Prům. výnos SPY</th><th>Prům. absolutní výnos</th><th>Prům. abs. Δ 10Y</th><th>Prům. abs. Δ 2Y</th></tr>
+<tr><td>Beze změny</td><td>53</td><td>+0,06 %</td><td>0,72 %</td><td>4,15 b.b.</td><td>4,87 b.b.</td></tr>
+<tr><td>Zvýšení</td><td>19</td><td>+0,06 %</td><td>1,13 %</td><td>5,47 b.b.</td><td>7,47 b.b.</td></tr>
+<tr><td>Snížení</td><td>10</td><td>−0,55 %</td><td>0,92 %</td><td>6,10 b.b.</td><td>6,30 b.b.</td></tr>
+</table>
+<p>Všimni si dvou věcí. <b>Zvýšení a ponechání mají stejný průměrný výnos</b> (+0,06 %), ale ve dnech zvýšení se SPY hýbe skoro dvakrát víc (1,13 % proti 0,72 %). To sedí s představou, že většina zvýšení byla dopředu očekávaná – směr se nezměnil, jen přibyla nejistota. <b>Snížení</b> mají záporný průměr, ale většinou nastala v krizových obdobích, takže pokles SPY může mít úplně jinou příčinu než samotné rozhodnutí.</p>
+<p>Druhé rozdělení podle dvouleté sazby:</p>
+<table>
+<tr><th>Skupina</th><th>Dnů</th><th>Prům. výnos SPY</th><th>Prům. absolutní výnos</th><th>Prům. abs. Δ 2Y</th></tr>
+<tr><td>Beze změny 2Y (&lt; 10 b.b.)</td><td>67</td><td>−0,05 %</td><td>0,71 %</td><td>3,75 b.b.</td></tr>
+<tr><td>Velká změna 2Y (≥ 10 b.b.)</td><td>15</td><td>+0,11 %</td><td><b>1,43 %</b></td><td>14,13 b.b.</td></tr>
+</table>
+<p>Dny, kdy se dvouletá sazba hýbne víc, mají <b>dvojnásobný absolutní pohyb SPY</b> (1,43 % proti 0,71 %). Průměrný výnos zase směr neprozrazuje. Pořád tedy umíme říct <i>kdy se něco děje</i>, ne <i>kam to půjde</i>.</p>
+
+<h2>5. Co je pořád nevyřízené</h2>
+<ul>
+<li>Změna dvouletého výnosu je <b>sama reakce trhu</b>, ne nezávislý záznam očekávání. Používáme ji jako proxy, ne jako důkaz.</li>
+<li>Posun změny cíle o den je <b>oprava data zveřejnění</b>, ne predikce. Kdybychom ho použili v backtestu před 14:00, byla by to chyba.</li>
+<li>Hranice 10 b.b. a jen 15 „překvapených" dnů – žádný test významnosti, žádné pravidlo.</li>
+<li>Skutečná data o očekávání (např. implicitní sazba z futures před jednáním) jsou placená nebo historicky nedostupná. Bez nich zůstává „nečekané" odhadem.</li>
+</ul>
+<p>Co máme: tři vrstvy místo jedné – <b>termín</b> (kdy), <b>rozhodnutí</b> (co) a <b>tržní odezvu</b> (jak moc trh přehodnotil). To je slušný graf, ale pořád ne kauzální důkaz.</p>
+
+<h2>6. Zkouška</h2>
+<div class="quiz" data-src="#quiz-data"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"Proč posouváme změnu cíle Fedu o den zpět?","a":["FRED ji zapisuje až dnem účinnosti, ne dnem oznámení.","Protože se sazba zveřejňuje až po uzávěrce burzy.","Protože Fed rozhoduje vždy až následující den.","Protože chceme znát cenu SPY ještě před jednáním."],"c":0,"why":"Rozhodnutí padlo ve 14:00 v den jednání; FRED mu ale přiřadil až datum účinnosti."},
+{"q":"Co znamená příznak prekvapeni_2y?","a":["Dvouletý výnos se v den jednání hýbnul aspoň o 10 b.b.","Fed zvedl svůj cíl aspoň o 25 bazických bodů.","Cena SPY spadla v ten den o více než jedno procento.","Desetiletý výnos byl v ten den vyšší než dvouletý."],"c":0,"why":"Je to jen náš proxy: velký pohyb dvouleté sazby naznačuje, že trh přehodnotil očekávání."},
+{"q":"Co ukázalo srovnání velkých a malých změn dvouleté sazby?","a":["Velké změny mají větší absolutní výnos SPY, ne jiný směr.","Velké změny vždy vedou k poklesu ceny akcií SPY.","Malé změny mají vyšší průměrný výnos než ty velké.","Desetiletá sazba se ve velkých dnech vůbec nemění."],"c":0,"why":"1,43 % proti 0,71 % absolutního výnosu; průměrný výnos zůstává bez jasného směru."}
+]</script>
+<script src="../assets/quiz.js"></script>
+
+<h2>7. Úkol</h2>
+<ul>
+<li>Spusť <code>python code/21_rozhodnuti.py</code> a <code>python code/test_21_rozhodnuti.py</code>.</li>
+<li>Vysvětli na tabulce, proč má středa <code>zmena_cil_bp = 25</code>, přestože cíl Fedu je ve středu ještě 4,00.</li>
+</ul>
+<p><b>Příště:</b> vrátíme se k grafu a podíváme se, zda má vůbec smysl přidávat další uzly, když se nám daří měřit jen velikost reakce, ne její směr.</p>
+<footer>Jsem tvůj učitel – ptej se: „je to rozhodnutí, nebo reakce na rozhodnutí?", „je to datum oznámení, nebo účinnosti?", „měřím směr, nebo jen velikost?".</footer>
+</main></body></html>

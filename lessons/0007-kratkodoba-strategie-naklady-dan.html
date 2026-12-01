@@ -14,7 +14,7 @@
 <p><b>Důležité omezení:</b> denní data neumějí otestovat obchodování <i>v rámci dne</i>. Na to bys potřeboval(a) minutová data a realističtější model plnění příkazů. To je téma pro později; dnes jsme u dnů.</p>
 
 <h2>2. Výsledek při nákladu 0,1 % za změnu pozice</h2>
-<p>Spuštění: <code>code\.venv\Scripts\python code\07_kratkodoba.py SPY 0.001</code>. Můj výstup (25. 11. 2026, ladění do 22. 11. 2021):</p>
+<p>Spuštění (po aktivaci prostředí, viz <a href="../code/README.md"><code>code/README.md</code></a>): <code>python code/07_kratkodoba.py SPY 0.001</code>. Můj výstup (25. 11. 2026, ladění do 22. 11. 2021):</p>
 <table>
 <tr><th>Práh</th><th>Ladění (roční)</th><th>Nevidená (roční)</th><th>Změn pozice / rok</th></tr>
 <tr><td>0,0 %</td><td>−3,1 %</td><td>−5,3 %</td><td>125</td></tr>
@@ -27,7 +27,7 @@
 <p>Kup a drž: <b>18,4 %</b> v ladění a <b>10,4 %</b> v nevidené části. Vítěz ladění (práh 2 %) dal v nevidené části −1,0 %. Strategie měla menší propad (−15,8 % proti −24,5 %), ale za cenu ztráty místo zisku.</p>
 
 <h2>3. Co rozhodlo: náklady</h2>
-<p>Stejný skript s nákladem 0,03 % (<code>... 07_kratkodoba.py SPY 0.0003</code>):</p>
+<p>Stejný skript s nákladem 0,03 % (<code>python code/07_kratkodoba.py SPY 0.0003</code>):</p>
 <table>
 <tr><th>Práh</th><th>Ladění při 0,1 %</th><th>Ladění při 0,03 %</th></tr>
 <tr><td>0,0 %</td><td>−3,1 %</td><td>5,9 %</td></tr>

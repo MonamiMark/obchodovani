@@ -1,23 +1,22 @@
-# Mission: AI a obchodování s akciemi (české prostředí)
+# Mission: Graf příčin a následků pro ETF
 
 ## Why
-Rychle prakticky vyzkoušet, jestli může AI (a Python) pomoci s investováním do akcií/ETF – od nuly znalostí k první funkční, bezpečně otestované věci. Důraz na to, co reálně nabízí a omezuje české prostředí (brokeři, daně).
+Postavit mapu vlivů na jeden typ ETF a z ní odvodit měřitelná čísla s daty, ze kterých půjde dál vycházet. Uživatel nezná druhy ETF a chce pochopit, co který typ může ovlivnit; AI byl jen ilustrativní ukázka odvětví, ne vlastní cíl.
 
 ## Success looks like
-- Umím vysvětlit, jakou roli může AI hrát (analytik / autor strategie / bot) a která je pro mě rozumná.
-- Mám paper-trading účet a umím z Pythonu stáhnout data a zadat testovací objednávku.
-- Umím backtestovat jednoduchou strategii a poctivě ji porovnat s „kup a drž" indexu (bez overfittingu).
-- Vím, jak se moje obchody zdaní v ČR (časový test 3 roky, limit 100 000 Kč) a jak to ovlivňuje strategii.
-- Rozhodnu se informovaně, zda a s jakou částkou (max. cca 10 000 Kč) jít do reálu.
+- Umím jmenovat hlavní druhy ETF a u každého říct, co fond drží a co ho může ovlivnit.
+- Umím nakreslit graf příčin a následků pro jeden typ ETF; u každého uzlu určím měřítko, zdroj, datum zveřejnění a směr.
+- Umím odlišit hypotézu v grafu od prokázaného vztahu a ověřit ji na datech (ladicí / nevidená část, kontrola jednoho roku).
+- Umím z grafu vybrat vstup s dostatečnou historií a rozhodnout, zda stojí za paper test.
 
 ## Constraints
-- Kapitál na první reálné pokusy: do cca 10 000 Kč. Do té doby jen paper trading.
-- Umí Python; zajímá ho střednědobý až krátkodobý horizont (dny až měsíce, swing trading), ne dlouhodobé držení (upraveno 2026-11-25).
-- Rozsah horizontu: od denního obchodování po měsíce. Denní obchodování jen přes paper trading, dokud se neověří, že po poplatcích a daních dává smysl.
-- Důsledek: časový test 3 roky se téměř nepoužije; rozhoduje hodnotový limit 100 000 Kč příjmů ročně, poplatky a obrat.
-- Chce nejrychlejší cestu k praktickému vyzkoušení; role AI zatím neví – chce vidět možnosti.
-- Jazyk výuky: čeština.
+- Základy (akcie, index, ETF, benchmark „kup a drž") už jsou zvládnuté – neopakovat je.
+- Čeština; žádné nevysvětlené zkratky (UCITS, TER, ETC…); nové pandas řádky vždy na malých tabulkách.
+- Nevracet se jako k objevu k věcem, které uživatel označil za jasné (např. časové razítko textu).
+- Kapitál do cca 10 000 Kč; do té doby jen paper trading, reálně jen po výslovném rozhodnutí uživatele.
+- Výuka, ne investiční poradenství. Fakty (data, poplatky, výsledky studií) ověřovat ve zdrojích.
 
 ## Out of scope
 - Forex, deriváty s pákou, krypto.
-- Osobní investiční poradenství (nejsem licencovaný poradce; výuka, ne doporučení).
+- Výběr konkrétního titulu podle regionu, zájmu nebo osobní preference.
+- Rychlý obchodní signál z jednotlivých titulků – tato cesta už byla uzavřena (LR-0019, LR-0021).

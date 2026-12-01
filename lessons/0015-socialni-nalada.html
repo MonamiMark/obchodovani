@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lekce 15 – Sociální nálada jako data</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<p class="sub">Lekce 15 · cca 15 minut · navazuje na <a href="0014-od-korelace-k-pravidlu.html">lekci 14</a> a na tvůj původní zájem o sociální tlak</p>
+<h1>Sociální nálada jako data</h1>
+<p class="sub">Cíl: pochopit, proč je text jiný druh dat než cena a proč je u něj časové razítko důležitější než samotné slovo.</p>
+
+<div class="warn">Výuka, ne investiční poradenství. Všechna data v této lekci jsou nastrojená figurína, ne skutečné zprávy ani obchody.</div>
+
+<h2>1. Proč se sem vracíme</h2>
+<p>Cenové vztahy jsme prošli – žádný z párů neporazil „kup a drž" a <a href="0014-od-korelace-k-pravidlu.html">pravidlo</a> zůstalo v šuflíku. Zbývá tvůj druhý nápad: <b>sociální tlak ovlivňující cenu</b>. To je jiný druh vstupu. Místo řady cen máme text – titulky, zprávy, příspěvky.</p>
+<p>Text se nedá přímo sečíst jako cena. Musíme z něj nejdřív udělat <b>číslo</b>. Nejjednodušší způsob: seznam slov. Slova jako „zisk", „poptávka" dostanou +1, slova jako „ztráta", „obava" dostanou −1. Sečteš je a máš skóre. Žádná magie.</p>
+
+<h2>2. Hlavní past: kdy byl titulek zveřejněn</h2>
+<p>Představ si dva titulky ze stejného dne:</p>
+<table>
+<tr><th>Čas</th><th>Titulek</th><th>Můžeš ho znát v 15:59?</th></tr>
+<tr><td>8:00</td><td>„Poptávka roste, analytici čekají zisk"</td><td><b>Ano</b></td></tr>
+<tr><td>18:00</td><td>„Akcie dnes prudce klesla, investoři jsou v obavách"</td><td><b>Ne</b> – burza už zavřela</td></tr>
+</table>
+<p>Druhý titulek <b>popisuje něco, co se už stalo</b>. Kdybychom ho použili jako signál pro tentýž den, byl by to <a href="0005-ai-jako-kriticky-revizor.html">vidění do budoucnosti</a> z lekce 5 – jen schované v textu. Korelace by vypadala skvěle a byla by k ničemu.</p>
+
+<h2>3. Ukážka na číslech</h2>
+<p>Skript <a href="../code/15_nalada.py"><code>code/15_nalada.py</code></a> (spuštění po aktivaci prostředí podle <a href="../code/README.md"><code>code/README.md</code></a>) vyrobí 240 titulků. U poloviny je skóre odvozené z toho, co se téhož dne stalo – tedy „titulek po uzavření trhu":</p>
+<pre><code>python code/15_nalada.py
+
+Korelace skore titulku s vynosem TÉHOŽ dne:
+  vsechny titulky dohromady : +0.673
+  jen titulky pred 16:00    : +0.487  <- poctive
+  jen titulky po 16:00      : +0.805  <- podvod</code></pre>
+<p>Kdybychom vzali všechny titulky bez kontroly času, dostaneme +0,673 – vypadá to jako silný signál. Ale po rozdělení je vidět, že polovina „vztahu" pochází z titulků, které v době rozhodování neexistovaly. <b>Časové razítko rozhoduje o tom, jestli je číslo vůbec použitelné.</b></p>
+
+<h2>4. Co dělá AI a co ne</h2>
+<p>AI umí titulky číst a shrnout – to se hodí. Ale pozor na jednu věc: když se AI zeptáš „jaká byla nálada v březnu 2020?", odpoví z toho, co se během tréninku naučila. Tedy <b>z minulosti, kterou zná</b>. To není měření, je to vzpomínka. Taková odpověď se nedá poctivě otestovat, protože obsahuje i to, co přišlo po datu, které zkoumáš.</p>
+<p>Testovatelný vstup musí splňovat tři podmínky:</p>
+<ol>
+<li>Má <b>přesné časové razítko</b> – víš, kdy byl text zveřejněn.</li>
+<li>Má <b>pevné pravidlo</b> – stejná slova vždy dají stejné skóre (ne „AI si to uvědomila").</li>
+<li>Je z <b>doby před rozhodnutím</b> – jinak je to jen pěkný popis minulého dne.</li>
+</ol>
+<p>Primární zdroj k tématu: <a href="https://ideas.repec.org/a/bla/jfinan/v62y2007i3p1139-1168.html">Tetlock (2007), Giving Content to Investor Sentiment: The Role of Media in the Stock Market</a>, *Journal of Finance* 62(3), 1139–1168. Z abstractu: vysoký pesimismus v denním sloupku <i>The Wall Street Journal</i> předpovídal tlak na ceny, po němž následoval návrat k fundamentům; extrémní pesimismus či optimismus předpovídal vysoký objem obchodů. Pozor na rozdíl oproti naší figuríně: studie má dlouhou historii denních textů s pevným pravidlem skóre, ne otázku položenou AI.</p>
+
+<h2>5. Kde zatím jsme</h2>
+<p class="note"><b>Upřímné omezení:</b> nemáme zatím připravený zdroj historických zpráv s časovými razítky, který by šel levně a spolehlivě stáhnout. Takže dnes končíme u pochopení, ne u výsledku. Dokud data nebudou mít časová razítka, nemá co testovat – a raději nic, než pěkně vypadající podvod.</p>
+
+<h2>6. Zkouška</h2>
+<div class="quiz" data-src="#quiz-data"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"Proč je titulek zveřejněný v 18:00 nebezpečný jako signál pro stejný den?","a":["Už v sobě obsahuje výsledek dne, který se měl teprve předpovědět.","Je příliš krátký na to, aby se z něj dalo počítat skóre.","AI ho neumí přečíst.","Burza v 18:00 ještě obchoduje."],"c":0,"why":"Je to vidění do budoucnosti schované v textu - korelace pak lze, ale signál je k ničemu."},
+{"q":"Co musí mít textová data, aby se z nich dal udělat poctivý test?","a":["Přesné časové razítko a pevné pravidlo převodu na číslo.","Dlouhé věty a odborné slova.","Co nejvíc různých názorů od lidí.","Jen kladné titulky, aby výsledek byl pozitivní."],"c":0,"why":"Bez času a pevného pravidla nejde oddělit předpověď od vzpomínky."},
+{"q":"Proč nestačí zeptat se AI, jaká byla nálada na trhu v určitý den?","a":["AI odpoví i z toho, co se naučila z pozdějších událostí.","AI nezná česká slova.","Nálada se dá vyjádřit jen čísly cen.","AI nikdy nepracuje s textem."],"c":0,"why":"Odpověď je směsí dobových a pozdějších znalostí, takže ji nelze použít jako měření."}
+]</script>
+<script src="../assets/quiz.js"></script>
+
+<h2>7. Úkol</h2>
+<ul>
+<li>Spusť <code>python code/15_nalada.py</code> a najdi rozdíl mezi „poctivou" a „podvodnou" korelací.</li>
+<li>Zkus mi vysvětlit jednou větou, proč titulek v 18:00 nemůže být vstupem pro rozhodnutí v 15:59.</li>
+</ul>
+<p class="note"><b>Upřesnění (29. 11. 2026):</b> tahle lekce se zabývá jen rychlým skórem titulků. Těžiště tvého nápadu je jinde – ve strukturálních proudech, které mění pravidla indexu a složení fondu. To je <a href="0016-proudy-a-pravidlo-fondu.html">lekce 16</a>.</p>
+<footer>Jsem tvůj učitel – ptej se: „kdy přesně ten titulek vyšel?", „kdo určuje, že tohle slovo je plus?", „je to měření nebo vzpomínka?".</footer>
+</main></body></html>

@@ -5,9 +5,9 @@ Varianta "filtr": ETF se záporným výnosem nekupuji, jeho díl zůstane v hoto
 Poctivost: rozhodnutí platí až od dalšího měsíce, náklad z každé koupené i prodané částky,
 L / TOP / filtr se vybírají jen na 1. polovině dat.
 
-Spuštění: code\\.venv\\Scripts\\python code\\08_momentum.py [NAKLAD] [VYNECHAT_TICKER]
-Příklad:  code\\.venv\\Scripts\\python code\\08_momentum.py 0.001
-          code\\.venv\\Scripts\\python code\\08_momentum.py 0.001 QQQ
+Spuštění (po aktivaci prostředí, viz code/README.md): python code/08_momentum.py [NAKLAD] [VYNECHAT_TICKER]
+Příklad:  python code/08_momentum.py 0.001
+          python code/08_momentum.py 0.001 QQQ
 Data (Yahoo Finance, jen na učení) se stáhnou jednou do code\\data\\momentum.csv.
 """
 import sys

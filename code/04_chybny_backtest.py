@@ -1,6 +1,6 @@
 """Lekce 5: SCHVÁLNĚ CHYBNÝ backtest. Najdi chyby dřív, než je ukážu - nebo nech AI, ať je najde.
 
-Spuštění: code\\.venv\\Scripts\\python code\\04_chybny_backtest.py SPY
+Spuštění (po aktivaci prostředí, viz code/README.md): python code/04_chybny_backtest.py SPY
 """
 import sys
 from pathlib import Path

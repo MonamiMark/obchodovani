@@ -1,7 +1,7 @@
 """Lekce 9: (1) kolik stojí měsíční strategie u různých brokerů, (2) nakolik se UCITS obdoby hýbou jako americká ETF.
 
-Spuštění: code\\.venv\\Scripts\\python code\\09_naklady_a_ucits.py [KAPITAL_KC] [PRIKAZU_ZA_ROK]
-Příklad:  code\\.venv\\Scripts\\python code\\09_naklady_a_ucits.py 10000 16.4
+Spuštění (po aktivaci prostředí, viz code/README.md): python code/09_naklady_a_ucits.py [KAPITAL_KC] [PRIKAZU_ZA_ROK]
+Příklad:  python code/09_naklady_a_ucits.py 10000 16.4
 
 Sazby jsou opsané z ceníků ke dni 29. 11. 2026 (viz reference/brokeri-poplatky.html) - před použitím ověř.
 Model NEzahrnuje spread, skluz, daně z transakcí ani poplatek TER uvnitř fondu.

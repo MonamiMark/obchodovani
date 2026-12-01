@@ -3,8 +3,8 @@
 Klíče se čtou z proměnných prostředí ALPACA_KEY a ALPACA_SECRET (NIKDY je nevkládej do kódu ani do chatu).
 Klient je natvrdo paper=True, takže skript nemůže poslat reálný příkaz.
 
-  code\\.venv\\Scripts\\python code\\03_alpaca_paper.py             # jen účet + data, žádný příkaz
-  code\\.venv\\Scripts\\python code\\03_alpaca_paper.py --objednat   # navíc paper nákup 1 ks SPY
+  python code/03_alpaca_paper.py             # jen účet + data, žádný příkaz
+  python code/03_alpaca_paper.py --objednat   # navíc paper nákup 1 ks SPY
 """
 import os
 import sys

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lekce 24 – Dá se změřit uzel „zisk firem"?</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<p class="sub">Lekce 24 · cca 15 minut · navazuje na <a href="0023-jak-sazba-dosahne-na-akcie.html">lekci 23</a></p>
+<h1>Dá se změřit uzel „zisk firem"?</h1>
+<p class="sub">Cíl: najít pro mezistupeň zisku skutečný zdroj a zjistit, od kdy ho smíme v datech použít.</p>
+
+<div class="warn">Výuka, ne investiční poradenství. Žádné obchodní pravidlo, žádné reálné příkazy. Dnes jen zjišťujeme, jestli je uzel měřitelný – hranu pak otestujeme zvlášť.</div>
+
+<h2>1. Co je ten uzel</h2>
+<p><b>Zisk</b> je to, co firmě zbude, když od jejích tržeb odečteme náklady. Nás zajímá součet zisků amerických firem za tři měsíce – říkáme mu <b>čtvrtletní zisk firem</b>. V grafu je to mezistupeň mezi půjčkou a cenou akcie: dražší půjčka → méně investic → <b>menší zisk</b> → možná nižší cena.</p>
+<p>Zdroj je americký statistický úřad BEA, data rozšiřuje FRED jako řadu <code>CPROFIT</code>. Má <b>319 čtvrtletí</b> od roku 1947 do Q3 2026. Poslední čísla:</p>
+<table>
+<tr><th>Čtvrtletí</th><th>Hodnota</th></tr>
+<tr><td>Q4 2025</td><td>4 261,970</td></tr>
+<tr><td>Q1 2026</td><td>4 325,407</td></tr>
+<tr><td>Q2 2026</td><td>4 709,453</td></tr>
+<tr><td>Q3 2026</td><td>4 915,491</td></tr>
+</table>
+<p class="note">Jednotka je <b>miliardy dolarů přepočtené na celý rok</b>, sezónně očištěné. Není to tedy peníze za tři měsíce, ale tempo: „kdyby toto čtvrtletí vydrželo celý rok, firmy by vydělaly tolik". Pro nás je důležité jestli číslo <b>rostlo, nebo kleslo</b>, takže přepočet na rok nám nevadí.</p>
+
+<h2>2. Konkrétní datum zveřejnění</h2>
+<p>Že časové razítko nestačí, už víme. Tady je důvod: ve FRED je čtvrtletí označeno <b>prvním dnem čtvrtletí</b>, ale číslo tehdy ještě neexistovalo. BEA ho zveřejnilo až později.</p>
+<table>
+<tr><th>Čtvrtletí</th><th>Datum ve FRED</th><th>Poprvé zveřejněno</th><th>+2 měsíce</th><th>+5 měsíců</th><th>Naše +7 měsíců</th></tr>
+<tr><td>Q4 2025</td><td>2025-10-01</td><td>2026-04-09</td><td>2025-12-01</td><td>2026-03-01</td><td>2026-05-01</td></tr>
+<tr><td>Q1 2026</td><td>2026-01-01</td><td>2026-05-28</td><td>2026-03-01</td><td>2026-06-01</td><td>2026-08-01</td></tr>
+<tr><td>Q2 2026</td><td>2026-04-01</td><td>2026-08-26</td><td>2026-06-01</td><td>2026-09-01</td><td>2026-11-01</td></tr>
+<tr><td>Q3 2026</td><td>2026-07-01</td><td>2026-11-25</td><td>2026-09-01</td><td>2026-12-01</td><td>2027-02-01</td></tr>
+</table>
+<p>Nejdřív jsem zkusil „přičíst dva měsíce". U Q2 2026 by to dalo 1. 6. a číslo vyšlo až 26. 8. – tedy o tři měsíce dřív, než existovalo. Pak jsem zkusil pět měsíců; to by u Q4 2025 dalo 1. 3. místo 9. 4. Proto volím <b>sedm měsíců</b>. Přijdeme asi o měsíc navíc, ale za žádného z kontrolovaných čtvrtletí číslo nepředběhneme.</p>
+<p class="note">Q3 2026 už ve FRED je (4 915,491), ale podle našeho pravidla ho začneme používat až 1. 2. 2027. Naše denní data končí 25. 11. 2026, takže to poslední číslo v nich neuvidíme. Je to záměrná cena za opatrnost, ne chyba.</p>
+
+<h2>3. Jak se to přiřadí ke dni</h2>
+<p>Máme dva druhy tabulek: denní (cena SPY, sazba) a čtvrtletní (zisk). Pomocí <code>merge_asof(..., direction="backward")</code> říkáme: <b>pro každý den vezmi poslední zisk, který už byl zveřejněn</b>. Malá ukázka z testu:</p>
+<table>
+<tr><th>Den</th><th>výnos SPY</th><th>zisk</th></tr>
+<tr><td>2025-07-31</td><td>1</td><td>není</td></tr>
+<tr><td>2025-08-01</td><td>2</td><td>100</td></tr>
+<tr><td>2025-08-04</td><td>3</td><td>100</td></tr>
+<tr><td>2025-11-03</td><td>4</td><td>200</td></tr>
+</table>
+<p>První zisk (100) je od 1. 8., druhý (200) od 1. 11. Dne 4. 8. je tam pořád 100 – přestože v souboru už 200 vidíme. <code>backward</code> znamená „koukej zpět, ne dopředu".</p>
+
+<h2>4. Co skript reálně udělal</h2>
+<p><code>python code/24_zisky.py</code> stáhne 319 čtvrtletí a přilepí je k 2 494 dnům z lekcí 18–21. Všechny dny mají hodnotu zisku; první je 29. 11. 2016. Ukazka kolem poslední změny:</p>
+<table>
+<tr><th>Den</th><th>výnos SPY</th><th>zisk</th></tr>
+<tr><td>2026-10-30</td><td>−0,018</td><td>4 325,407</td></tr>
+<tr><td>2026-11-02</td><td>−0,005</td><td>4 709,453</td></tr>
+<tr><td>2026-11-03</td><td>+0,003</td><td>4 709,453</td></tr>
+</table>
+<p>Výsledek je soubor <code>code/data/graf_sp500_zisky.csv</code>. Uzel je tedy <b>měřitelný</b> – má zdroj, jednotku, datum a způsob, jak ho dostat na denní osu.</p>
+
+<h2>5. Tři omezení, která musíme říct nahlas</h2>
+<ul>
+<li><b>Pokrývá jinou množinu firem.</b> BEA sčítá americké firmy celkem, včetně soukromých. S&amp;P 500 je 500 velkých firem podle pravidel indexu. Číslo tedy není „zisk indexu", ale jen širší okolí, ze kterého index vychází.</li>
+<li><b>Hodnoty se opravují.</b> FRED výslovně píše, že data podléhají revizím. Stažená historie dnes obsahuje i opravy provedené po prvním zveřejnění. Pro popis minulosti to stačí; pro backtest signálu bychom museli použít archiv verzí (ALFRED), což je jiný, složitější zdroj.</li>
+<li><b>Je to čtvrtletí, ne den.</b> Nová hodnota přijde jednou za tři měsíce, a ještě se zpožděním. Denní výnos SPY se mezitím hýbě sto krát. Takže tento uzel neumí vysvětlit denní pohyb, ale může pomoct pochopit směr za delší období.</li>
+</ul>
+
+<h2>6. Co s grafem</h2>
+<p>Přidáváme uzel <b>zisk firem</b> jako měřitelný, ale pořád jen jako uzel. Hranu <b>zisk firem → S&amp;P 500</b> jsme neověřili; stejně jako u sazby ji budeme testovat na ladicí a nevidené části, než ji označíme za prokázanou. Bez toho bychom jen vyměnili jednu nepodloženou šipku za druhou.</p>
+<p>Žádné obchodní pravidlo. Zisk zveřejněný v listopadu nemůže být signálem pro obchod v srpnu.</p>
+
+<h2>7. Zkouška</h2>
+<div class="quiz" data-src="#quiz-data"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"Proč nemůžeme hodnotu Q2 2026 z FREDu použít už 1. 6. 2026?","a":["Číslo vyšlo až 26. 8. 2026; v červnu ještě neexistovalo.","Protože čtvrtletí končí až 30. 6.","FRED data zveřejňuje vždy o rok později.","Protože SPY se v červnu neobchoduje."],"c":0,"why":"Datum ve FRED je začátek čtvrtletí, ne den zveřejnění; BEA zisk Q2 poprvé vydal 26. 8. 2026."},
+{"q":"Co dělá merge_asof s direction=\"backward\"?","a":["Pro každý den bere poslední hodnotu, která už vyšla.","Posune všechny hodnoty o jeden den dopředu.","Smaže dny, které nemají čtvrtletní hodnotu.","Vrátí průměr ze všech čtvrtletí."],"c":0,"why":"Backward znamená pohled zpět: den dostane naposledy zveřejněný zisk, ne budoucí."},
+{"q":"Proč není CPROFIT totéž co zisk firem v S&P 500?","a":["BEA sčítá všechny americké firmy, index jen vybraných 500.","Protože jednotka je v eurech.","Protože BEA měří jen zisky bank.","Protože FRED data vůbec nejsou o zisku."],"c":0,"why":"Rozsah je jiný: soucet za celou ekonomiku versus 500 konstituentů indexu."}
+]</script>
+<script src="../assets/quiz.js"></script>
+
+<h2>8. Úkol</h2>
+<ul>
+<li>Spusť <code>python code/24_zisky.py</code> a <code>python code/test_zisky.py</code>.</li>
+<li>Vysvětli jednou větou rozdíl mezi „datum ve FRED" a „datum zveřejnění" na řádku Q4 2025.</li>
+</ul>
+<p><b>Příště:</b> otestujeme hranu <b>zisk firem → SPY</b>. Uvidíme, jestli čtvrtletní zisk vydrží stejnou kontrolu, jakou v lekci 22 neobstála sazba.</p>
+<footer>Jsem tvůj učitel – ptej se: „kdy číslo poprvé existovalo?", „jaký je rozsah – celá ekonomika, nebo index?", „je to hrana, nebo jen uzel?".</footer>
+</main></body></html>

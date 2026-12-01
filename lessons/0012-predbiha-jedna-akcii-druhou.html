@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lekce 12 – Předbíhá jedna akcie druhou?</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<p class="sub">Lekce 12 · cca 15 minut · navazuje na novou misi a na <a href="0003-prvni-backtest.html">lekci 3</a></p>
+<h1>Předbíhá jedna akcie druhou? Změříme to</h1>
+<p class="sub">Cíl: umět posunout jednu cenovou řadu, změřit vztah s druhou a poznat, zda vztah obstojí na datech, která jsi při hledání neviděl(a).</p>
+
+<div class="warn">Výuka, ne investiční poradenství. Dvě značky v tomto cvičení jsou jen dvě cenové řady, ne tip na nákup.</div>
+
+<h2>1. Tvoje hypotéza na malých číslech</h2>
+<p>Řekl(a) jsi: jedna akcie ovlivňuje jinou se zpožděním. Podívej se na čtyři dny:</p>
+<table>
+<tr><th>Den</th><th>A</th><th>B</th></tr>
+<tr><td>1</td><td>100</td><td>100</td></tr>
+<tr><td>2</td><td>101</td><td>100</td></tr>
+<tr><td>3</td><td>103</td><td>101</td></tr>
+<tr><td>4</td><td>104</td><td>103</td></tr>
+</table>
+<p>A roste v den 2 a B až v den 3. Kdybychom porovnali <b>včerejší A</b> s <b>dnešním B</b>, dostaneme:</p>
+<table>
+<tr><th>Den</th><th>A včera</th><th>B dnes</th></tr>
+<tr><td>2</td><td>100</td><td>100</td></tr>
+<tr><td>3</td><td>101</td><td>101</td></tr>
+<tr><td>4</td><td>103</td><td>103</td></tr>
+</table>
+<p>Čísla sedí. To je přesně to, co dělá <code>shift(1)</code> z <a href="0006-pandas-minimum.html">lekce 6</a>: posune řadu o jeden den, aby „včera" stálo vedle „dnes".</p>
+
+<h2>2. Jedno číslo pro sílu vztahu</h2>
+<p><b>Korelace</b> vyjadřuje jedním číslem, jak spolu dvě řady chodí: <b>+1</b> = spolu, <b>0</b> = bez vztahu, <b>−1</b> = proti sobě. Zajímá nás korelace mezi posunutou řadou A a řadou B.</p>
+<p class="note">Pozor na směr: kladná korelace znamená „když roste A, roste i B". Záporná znamená „když roste A, klesá B". Obě mohou být užitečné, ale záporná se hůř obchoduje kvůli nákladům.</p>
+
+<h2>3. Skutečný test na dvou řadách</h2>
+<p>Skript <a href="../code/11_lead_lag.py"><code>code/11_lead_lag.py</code></a> (postup spuštění pro mac i Windows: <a href="../code/README.md"><code>code/README.md</code></a>) vezme SPY a QQQ za 10 let a spočítá korelace pro posuny 0 až 5 dní. První polovinu dat použije k hledání, druhou k ověření:</p>
+<pre><code>python code/11_lead_lag.py SPY QQQ 10
+
+posun L |   ladění |  nevidená |   celkem
+      0 |    0.918 |     0.951 |    0.933
+      1 |   -0.236 |    -0.057 |   -0.146
+      2 |    0.128 |    -0.011 |    0.058
+      3 |   -0.009 |    -0.034 |   -0.021
+      4 |   -0.054 |    -0.040 |   -0.047
+      5 |    0.045 |    -0.008 |    0.019</code></pre>
+<p>Jak to číst:</p>
+<ul>
+<li><b>Posun 0</b> je obrovský (~0,93) – obě řady se pohybují skoro stejně <i>ve stejný den</i>. To není předvídání, to je jen to, že oba sledují podobný trh.</li>
+<li><b>Posun 1</b> vypadal v ladění slušně (−0,236), ale v nevidené části spadl na −0,057. Vztah se téměř vytratil.</li>
+<li>Závěr: tady tvou hypotézu data nepotvrdila. To je <b>normální a užitečný</b> výsledek – ušetřilo tě to dalšího kódování.</li>
+</ul>
+<p>Primární zdroj k tématu: <a href="https://web.mit.edu/Alo/www/Papers/lo-mackinlay-90b.html">Lo a MacKinlay (1990), When are Contrarian Profits Due to Stock Market Overreaction?</a> – klasická práce o „cross-autocorrelations": výnosy velkých firem částečně předbíhají výnosy malých. Pozor: jiný trh, jiné období a portfolia podle velikosti, ne dvě konkrétní ETF. Náš výsledek jej nepotvrzuje ani nevyvrací.</p>
+
+<p class="note"><b>Proč to vůbec vypadalo slušně v ladění?</b> Když posun 1 rozdělíme po letech, dostaneme: 2017 −0,13, 2018 −0,08, 2019 −0,06, <b>2020 −0,36</b>, 2021 −0,09, 2022 −0,03, 2023 +0,03, 2024 +0,04. Téměř celý „objev" udělal jeden výjimečný rok – rok 2020, kdy trh prudce klesal. Když z ladících dat rok 2020 vyndáme, korelace spadne z −0,236 na −0,072. <b>Jeden rok nestačí na pravidlo.</b> Pro srovnání: v čistě náhodných datech (<a href="../code/12_nahoda.py"><code>code/12_nahoda.py</code></a>) vychází „nejlepší" posun jen kolem 0,05.</p>
+
+<h2>4. Tři pasti, které tu číhají</h2>
+<ul>
+<li><b>Náhoda:</b> zkoušíš šest posunů, takže nějaký vždycky vyjde líp. Čím víc variant, tím víc „objevů" je jen šum.</li>
+<li><b>Ladění na všech datech:</b> kdybychom vybrali nejlepší posun z celé tabulky a pak ho chválili na téže tabulce, nebyl by to test (viz <a href="0003-prvni-backtest.html">lekce 3</a>).</li>
+<li><b>Náklady:</b> i skutečný vztah může zmizet, když zaplatíš provizi a spread při každé změně pozice (<a href="0007-kratkodoba-strategie-naklady-dan.html">lekce 7</a>).</li>
+</ul>
+<p>Podrobněji: <a href="../reference/kontrolni-seznam-backtestu.html">kontrolní seznam backtestu</a>.</p>
+
+<h2>5. Zkouška</h2>
+<div class="quiz" data-src="#quiz-data"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"Co přesně dělá posun A o jeden den ve výpočtu?","a":["Porovnám včerejší výnos A s dnešním výnosem B.","Přičtu k ceně A jeden den navíc.","Smažu první den z řady B.","Vyměním řady A a B v tabulce."],"c":0,"why":"Posunem dostanu vztah se zpožděním, ne jen stejný den."},
+{"q":"Korelace -0,24 v ladění a -0,06 v nevidené části znamená...","a":["Vztah se v nových datech téměř vytratil.","Vztah je v nových datech výrazně silnější.","Strategie určitě vydělá peníze.","Data musí být chybná."],"c":0,"why":"Silné ladění a slabá nevidená část je typické přizpůsobení náhodě."},
+{"q":"Proč nestačí vybrat nejlepší posun na celých datech?","a":["Pak hodnotím vztah na datech, kde jsem ho ladil.","Korelace je vždycky záporná.","Denní data nejde vůbec posouvat.","Burza je o víkendu zavřená."],"c":0,"why":"Bez oddělené nevidené části není měření důvěryhodné."}
+]</script>
+<script src="../assets/quiz.js"></script>
+
+<h2>6. Úkol</h2>
+<ul>
+<li>Spusť <code>python code/11_lead_lag.py SPY EFA 10</code>. Zkus i obráceně <code>python code/11_lead_lag.py QQQ SPY 10</code>.</li>
+<li>Napiš mi: který posun byl nejsilnější v ladění a co se stalo v nevidené části? Pomůžu ti výsledek přečíst.</li>
+</ul>
+<p><b>Příště (lekce 13):</b> jak otestovat pravidlo tak, aby o něm nerozhodoval jen jeden výjimečný rok – než z korelace uděláme „kup"/„prodej".</p>
+<footer>Jsem tvůj učitel – ptej se: „proč je posun 0 jiný než posun 1?", „co znamená záporná korelace?", „je toho málo, nebo už dost?".</footer>
+</main></body></html>

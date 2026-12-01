@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lekce 18 – První graf příčin: S&P 500</title>
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/graf.css"></head>
+<body><main>
+<p class="sub">Lekce 18 · cca 12 minut · navazuje na <a href="0017-druhy-etf-podle-pravidla.html">lekci 17</a></p>
+<h1>První graf příčin: S&P 500</h1>
+<p class="sub">Cíl: mít před sebou první graf s konkrétními uzly, měřítky a daty zveřejnění.</p>
+
+<div class="warn">Výuka, ne investiční poradenství. Volba indexu je učební příklad, ne doporučení nákupu. Žádné reálné příkazy.</div>
+
+<h2>1. Proč právě tento index</h2>
+<p>Vybral jsem <b>S&P 500</b>: je to <a href="https://www.spglobal.com/spdji/en/methodology/article/sp-us-indices-methodology">index 500 velkých amerických firem</a> napříč obory. Počítá se tak, že čím větší je firma na burze, tím víc do indexu váží – <i>tržní kapitalizace</i> znamená cena akcie krát počet akcií.</p>
+<p>Důvod výběru je čistě praktický: jeho cena má dlouhou denní historii a jeho hlavní vstupy (úroková sazba, inflace) se zveřejňují pravidelně už desítky let. U adopce AI jsme měli jen tři roční body. Tady jich budeme mít stovky.</p>
+<p>V datech budeme místo hodnoty indexu používat cenu ETF <b>SPY</b>, který tento index kopíruje – už ji máme v <code>code/data/SPY.csv</code>. Je to stejný vztah, jen data jsou snadno dostupná.</p>
+
+<h2>2. Samotný graf</h2>
+<div class="graf">
+<div class="graf-rad"><span class="graf-uzel">Inflace (CPI)</span><span class="graf-sipka">→ (+)</span><span class="graf-uzel">Úroková sazba (10 let)</span><span class="graf-sipka">→ (−)</span><span class="graf-uzel vystup">S&amp;P 500</span></div>
+<div class="graf-rad"><span class="graf-uzel">Zisky firem</span><span class="graf-sipka">→ (+)</span><span class="graf-uzel vystup">S&amp;P 500</span></div>
+<p class="graf-legenda">Zelený uzel je výstup, který chceme vysvětlit. Značky + a − jsou <b>hypotézy</b>, ne ověřená fakta.</p>
+</div>
+<p>Řetězec čteš takhle: když rostou ceny (inflace), trh čeká vyšší úroky; vyšší úroky zvedají cenu půjček, a tak může klesnout ochota platit vysokou cenu za akcie. Druhá větev je jednodušší: firmy vydělají víc → jejich akcie jsou víc cenné.</p>
+
+<h2>3. Každý uzel dostane číslo a datum</h2>
+<table>
+<tr><th>Uzel</th><th>Měřítko</th><th>Zdroj</th><th>Kdy se zveřejňuje</th><th>Směr (hypotéza)</th></tr>
+<tr><td>Inflace</td><td>Index spotřebitelských cen (CPI), kolik % ceny vzrostly za rok</td><td><a href="https://data.bls.gov/schedule/news_release/cpi.htm">Americký úřad pro statistiku práce</a>, měsíčně</td><td>Asi 10 dní po konci měsíce</td><td>Vyšší inflace → vyšší sazba (+)</td></tr>
+<tr><td>Úroková sazba</td><td>Výnos desetileté půjčky státu v %</td><td><a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&amp;field_tdr_date_value=2026">Americké ministerstvo financí</a>, denně</td><td>Každý obchodní den</td><td>Vyšší sazba → tlak na index (−)</td></tr>
+<tr><td>Zisky firem</td><td>Zisk na jednu akcii (čistý zisk firmy dělený počtem akcií)</td><td>Výkazy firem v indexu, čtvrtletně</td><td>Až po skončení čtvrtletí</td><td>Vyšší zisk → vyšší index (+)</td></tr>
+<tr><td>S&amp;P 500</td><td>Hodnota indexu (v datech cena SPY)</td><td><a href="https://finance.yahoo.com/quote/%5EGSPC/">Yahoo Finance</a>, denně</td><td>Každý obchodní den</td><td>Výstup</td></tr>
+</table>
+<p class="note"><b>CPI</b> je zkratka pro index spotřebitelských cen – sleduje cenu běžného nákupu (jídlo, byt, doprava). <b>Výnos státní půjčky</b> je úrok, který stát platí tomu, kdo mu peníze půjčí. Všimni si data u inflace: údaj za říjen 2026 byl zveřejněn až 10. 11. 2026. Kdybychom ho v backtestu přiřadili k 31. 10., podvodně bychom si přidali informaci, která tehdy ještě neexistovala.</p>
+
+<h2>4. Co z grafu zatím plyne – a co ne</h2>
+<p>Graf má tři vstupy s <b>různou rychlostí</b>: sazba denně, inflace měsíčně, zisky čtvrtletně. To je první konkrétní číslo, které jsme z grafu vytěžili – ne výnos, ale přehled o tom, jak často budeme mít data k dispozici.</p>
+<p>Zatím neplyne nic o tom, zda vztahy platí. Každou hranu ještě musíme ověřit stejně jako v <a href="0014-od-korelace-k-pravidlu.html">lekci 14</a>: rozdělit data na ladicí a nevidenou část a zkusit vyřadit každý rok zvlášť podle <a href="0013-jeden-rok-nedela-pravidlo.html">lekce 13</a>. Až pak bychom se mohli bavit o paper testu.</p>
+
+<h2>5. Zkouška</h2>
+<div class="quiz" data-src="#quiz-data"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"Proč jsme pro první graf vybrali S&P 500?","a":["Má dlouhou historii a často vydávaná data.","Má nejvyšší výnos ze všech indexů na světě.","Je to jediný index, který na světě existuje.","Prodává se jen v korunách a nikde jinde."],"c":0,"why":"Potřebujeme dostatek časových bodů, aby se vztah vůbec dal ověřit."},
+{"q":"Kdy se dozvíme údaj o inflaci za říjen 2026?","a":["Až 10. listopadu 2026, ne dříve.","Už 31. října 2026, hned večer.","Až v prosinci 2026, po čtvrtletí.","Vůbec se nikdy nepublikuje, bohužel."],"c":0,"why":"Zveřejnění má zpoždění; v backtestu ho musíme respektovat."},
+{"q":"Co je v nakresleném grafu značka mínus u sazby?","a":["Neověřená hypotéza o směru vztahu.","Dokázaný pokles ceny akcií.","Počet obchodů za obchodní den.","Datum konce kalendářního měsíce."],"c":0,"why":"Hrany grafu jsou tvrzení k ověření, ne výsledky měření."}
+]</script>
+<script src="../assets/quiz.js"></script>
+
+<h2>6. Úkol</h2>
+<p>Bez koukaní do tabulky odpověz na dvě věci: <b>jaké je měřítko u uzlu „inflace" a kdy se zveřejňuje?</b> Pak mi napiš, jestli chceš v dalším kroku stáhnout první dvě řady (cenu SPY a desetiletou sazbu) a podívat se na ně vedle sebe.</p>
+<p>Podrobnosti o uzlech najdeš v referenci <a href="../reference/druhy-etf.html"><code>reference/druhy-etf.html</code></a>.</p>
+<footer>Jsem tvůj učitel – ptej se: „odkud tohle číslo beru?", „kdy jsem ho mohl znát?", „je tahle hrana už ověřená?".</footer>
+</main></body></html>

@@ -1,6 +1,6 @@
 """Lekce 6: pandas minimum na malém příkladu (7 cen). Spusť a porovnej s vlastním odhadem.
 
-Spuštění: code\\.venv\\Scripts\\python code\\05_pandas_minimum.py
+Spuštění (po aktivaci prostředí, viz code/README.md): python code/05_pandas_minimum.py
 """
 import pandas as pd
 

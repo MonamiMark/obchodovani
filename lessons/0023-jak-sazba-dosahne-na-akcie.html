@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lekce 23 – Jak se sazba dostane k ceně akcií</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<p class="sub">Lekce 23 · cca 12 minut · navazuje na <a href="0022-vztah-sazby-a-spy.html">lekci 22</a> · bez nových dat</p>
+<h1>Jak se sazba dostane k ceně akcií</h1>
+<p class="sub">Cíl: pochopit řetězec „sazba → půjčka → investice → zisk → cena akcie" na pekaři a jeho nové peci.</p>
+
+<div class="warn">Výuka, ne investiční poradenství. Žádné obchodní pravidlo. Všechno níže je <b>hypotéza o mechanizmu</b>, ne měřený výsledek.</div>
+
+<h2>1. Nejdřív oprava mojí ukázky</h2>
+<p>V předešlé otázce jsem řekl, že pekaři „zdražila půjčka". To bylo nepřesné a tvůj překvapený pohled byl oprávněný. **Sazba je cena půjčky, ale ne každá půjčka se řídí aktuální sazbou.**</p>
+<ul>
+<li><b>Fixní (zamčená) sazba</b>: pekař podepsal 5 % na deset let. Když sazby na trhu stoupnou na 10 %, on platí dál 5 %. Jeho stará půjčka se <b>nezmění</b>.</li>
+<li><b>Nová půjčka</b>: pec ještě nekoupil a teď si půjčuje. Nové peníze už stojí 10 %, takže mu půjčka <b>zdraží</b>.</li>
+<li><b>Pohyblivá sazba</b>: u některých starých půjček se sazba odvíjí od trhu a může se změnit. To je třetí případ, ne pravidlo pro všechny.</li>
+</ul>
+<p>Když v našem grafu píšeme „sazba", myslíme tím výnos desetileté <b>státní</b> půjčky. Je to jakási základní cena peněz, ze které se odvozují ostatní půjčky – není to sazba naší hypotéky ani pekařovy smlouvy.</p>
+
+<h2>2. Malá tabulka: co se mění a co zůstává</h2>
+<table>
+<tr><th>Situace</th><th>Když sazba stoupne</th><th>Když sazba klesne</th></tr>
+<tr><td>Už podepsaná půjčka s fixní sazbou</td><td>Platíš stejně</td><td>Platíš stejně</td></tr>
+<tr><td>Nová půjčka</td><td>Zdraží</td><td>Zlevní</td></tr>
+<tr><td>Stará půjčka s pohyblivou sazbou</td><td>Může zdražit</td><td>Může zlevnit</td></tr>
+</table>
+<p>Takže tvoje odpověď „budu se snažit zaplatit dřív" by dávala smysl u <b>pohyblivé</b> sazby. U fixní není co řešit – sazba je zamčená.</p>
+
+<h2>3. Tři kroky od sazby k akcii</h2>
+<p>Vraťme se k pekaři, který měl koupit novou pec z <b>nové</b> půjčky. Představ si, že jeho firma má akcie a někdo je drží.</p>
+<table>
+<tr><th>Krok</th><th>Co se děje</th><th>Proč</th></tr>
+<tr><td><b>1. Dražší půjčka</b></td><td>Pec ho najednou stojí víc, tak ji odloží.</td><td>Nové peníze jsou dražší.</td></tr>
+<tr><td><b>2. Méně investic</b></td><td>Nekoupí pec, nevezme nového pomocníka, neotevře druhou provozovnu.</td><td>Investice se mu už nevyplatí.</td></tr>
+<tr><td><b>3. Menší zisk</b></td><td>Méně chleba, méně tržeb, méně zisku.</td><td>Méně vybavení znamená méně výkonu.</td></tr>
+</table>
+<p>Akcie je malý kus firmy. Když firma vydělá méně, je i ten malý kus <b>méně cenný</b> – proto by cena akcie mohla klesnout. To je ta šipka <b>sazba → S&amp;P 500</b>, kterou jsme v lekci 22 zkoušeli změřit.</p>
+<p class="note">Všimni si slova <b>mohla</b>. Pekař může mít dost vlastních peněz a půjčku vůbec nepotřebovat. Nebo může pec koupit, protože zákazníci stejně stojí frontu. Každý krok je <i>možný</i>, ne <i>jistý</i>. Proto je to hypotéza.</p>
+
+<h2>4. Proč se to v datech neukázalo</h2>
+<p>V lekci 22 jsme naměřili kladné číslo tam, kde jsme čekali záporné, a v nevidené části skoro nulu. Teď už rozumíme, proč je to těžké:</p>
+<ul>
+<li><b>Účinek není hned.</b> Pekař odloží pec dnes, ale na zisku se to ukáže až za měsíce. My jsme porovnávali sazbu a cenu ve stejný den.</li>
+<li><b>Víc věcí se hýbe zároveň.</b> Když sazba stoupne, často je to proto, že ekonomika je silná – a firmám se pak daří líp. Dvě zprávy se srazí v jednu.</li>
+<li><b>Krok 1 nemusí nastat.</b> Firmy mohou mít hotovost, takže dražší půjčka je netrápení.</li>
+</ul>
+<p>Není to chyba dat. Je to vlastnost cesty, kterou se vliv šíří: dlouhé, nepřímé a proložené jinými vlivy. Graf nám ji ukazuje, ale denní data ji zachytit neumí.</p>
+
+<h2>5. Co z toho plyne pro graf</h2>
+<p>Hrana <b>sazba → S&amp;P 500</b> zůstává v grafu jako <b>rozumná hypotéza s mechanismem</b>. Ale nemáme měřítko, které by ji denně potvrdilo. Přibyl nám mezistupeň <b>zisk firem</b> – a ten by šlo měřit jinak než denní cenou (třeba čtvrtletními výsledky). Zatím ho jen pojmenováváme.</p>
+<p>Žádné obchodní pravidlo. Kdybychom si z „vyšší sazba = nižší akcie" udělali signál, lekce 22 ukázala, že by v nevidené části nefungoval.</p>
+
+<h2>6. Zkouška</h2>
+<div class="quiz" data-src="#quiz-data"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"Proč se pekařovi stará půjčka s fixní sazbou nezmění, když sazby stoupnou?","a":["Má sazbu zamčenou už při podpisu.","Sazby se ve skutečnosti nikdy nemění.","Musel by ji okamžitě splatit celou.","To se týká jen půjček od státu."],"c":0,"why":"Fixní sazba platí po celou dobu smlouvy; mění se cena nových peněz, ne staré půjčky."},
+{"q":"Který je první krok v řetězci od sazby k ceně akcie?","a":["Nová půjčka na investici je dražší.","Cena akcie hned klesne o několik procent.","Firma okamžitě vykáže menší zisk.","Pekař zdraží chleba ještě ten den."],"c":0,"why":"Dražší peníze nejdřív ovlivní rozhodnutí investovat, až pak přijde zisk a cena."},
+{"q":"Proč je celý řetězec hypotézou a ne pravidlem?","a":["Každý krok může nastat, ale nemusí.","Platí to jen pro pekaře a nikoho jiného.","Protože máme za sebou 22 lekcí.","Sazby prý nikdy neklesají."],"c":0,"why":"Firma může mít vlastní peníze nebo dost zakázek; od sazby k zisku vede řada podmínek."}
+]</script>
+<script src="../assets/quiz.js"></script>
+
+<h2>7. Úkol</h2>
+<ul>
+<li>Vysvětli jednou větou pekaři, proč se mu stará půjčka nezmění, ale nová by mohla zdražit.</li>
+<li>Na papír nakresli tři šipky: půjčka → investice → zisk. Ke každé napiš jedno „ale může to být jinak".</li>
+</ul>
+<p><b>Příště:</b> podíváme se, jestli se uzel <b>zisk firem</b> dá měřit z jiného zdroje než z denní ceny – a co by nám to v grafu změnilo.</p>
+<footer>Jsem tvůj učitel – ptej se: „je to stará půjčka, nebo nová?", „je to první krok, nebo až výsledek?", „to musí, nebo to může?".</footer>
+</main></body></html>

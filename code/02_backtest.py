@@ -4,7 +4,7 @@ Pravidlo: když je včerejší zavírací cena nad klouzavým průměrem (SMA) z
 Poctivost: signál se posouvá o 1 den (žádné vidění do budoucnosti), každá změna pozice stojí NAKLAD,
 data se dělí na ladicí (první polovina) a nevidenou (druhá polovina).
 
-Spuštění: code\\.venv\\Scripts\\python code\\02_backtest.py [TICKER]   (data musí být stažená skriptem 01)
+Spuštění (po aktivaci prostředí, viz code/README.md): python code/02_backtest.py [TICKER]   (data musí být stažená skriptem 01)
 """
 import sys
 from pathlib import Path

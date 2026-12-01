@@ -5,8 +5,8 @@ Poctivost: signál se posouvá o den, náklad při každé změně pozice, ladě
 Daň (ZJEDNODUŠENĚ, viz lekce 1): pokud roční příjmy z prodejů přesáhnou LIMIT, zdaní se roční zisk sazbou DAN.
 Předpoklady: počáteční kapitál 10 000 Kč, měnu (USD/CZK) ignoruji, ročně 15 % (sazba 23 % se neřeší).
 
-Spuštění: code\\.venv\\Scripts\\python code\\07_kratkodoba.py [TICKER] [NAKLAD]
-Příklad:  code\\.venv\\Scripts\\python code\\07_kratkodoba.py SPY 0.001
+Spuštění (po aktivaci prostředí, viz code/README.md): python code/07_kratkodoba.py [TICKER] [NAKLAD]
+Příklad:  python code/07_kratkodoba.py SPY 0.001
 """
 import sys
 from pathlib import Path

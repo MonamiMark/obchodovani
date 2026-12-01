@@ -1,6 +1,6 @@
 """Lekce 7: tvůj příklad se 4 cenami. Změň ceny a sleduj, co se stane.
 
-Spuštění: code\\.venv\\Scripts\\python code\\06_priklad_4_dny.py
+Spuštění (po aktivaci prostředí, viz code/README.md): python code/06_priklad_4_dny.py
 """
 import pandas as pd
 

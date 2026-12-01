@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lekce 14 – Od korelace k pravidlu</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<p class="sub">Lekce 14 · cca 15 minut · navazuje na <a href="0013-jeden-rok-nedela-pravidlo.html">lekci 13</a></p>
+<h1>Od korelace k pravidlu</h1>
+<p class="sub">Cíl: umět napsat „když A roste, koupím B" tak, aby se v testu nepletlo hledání pravidla s jeho hodnocením.</p>
+
+<div class="warn">Výuka, ne investiční poradenství. Všechny výnosy níže jsou historické výpočty, ne očekávání do budoucna. Žádné reálné příkazy.</div>
+
+<h2>1. Pravidlo je jedna věta a jeden řádek</h2>
+<p>Pravidlo zní: <b>když akcie A včera klesla, koupím dnes B a držím jeden den</b>. Směr (klesla / rostla) jsme určili z <i>ladící</i> poloviny podle korelace. V nevidené části už jen počítáme výsledek.</p>
+<pre><code>signál = výnos_A_včera &gt; 0        # nebo &lt; 0, podle ladění
+pozice = signál.astype(int)        # 1 = držím B, 0 = jsem v hotovosti
+výnos  = pozice * výnos_B_dnes − 0,1 % za každou změnu pozice</code></pre>
+<p>Ze <a href="0006-pandas-minimum.html">lekce 6</a> už znáš <code>shift(1)</code> – právě on zajistí, že se rozhoduje jen na základě <b>včerejška</b>. Není tu žádné vidění do budoucnosti. Náklad 0,1 % za změnu pozice známe z <a href="0007-kratkodoba-strategie-naklady-dan.html">lekce 7</a>.</p>
+
+<h2>2. Nejdřív figurína, u které vztah opravdu je</h2>
+<p>Abychom poznali, že kód funguje, vyrobíme si data, kde B <i>skutečně</i> následuje včerejší A. Skript <a href="../code/14_pravidlo.py"><code>code/14_pravidlo.py</code></a> bez argumentů (spuštění po aktivaci podle <a href="../code/README.md"><code>code/README.md</code></a>):</p>
+<pre><code>python code/14_pravidlo.py
+
+SYNTETICKÁ DATA: A předbíhá B o 1 den (vztah je tam jistě)
+  korelace posunu 1 v ladění: +0.898
+  pravidlo: kup B, když A včera rostlo
+  cast         strategie   kup a drz
+  ladění        +148.2%       +3.4%
+  nevidená      +142.7%       -2.6%</code></pre>
+<p class="note">Tohle je <b>nastrojená figurína</b>, ne trh. Vztah jsem do dat napsal já, a proto je výnos tak obrovský. Slouží jen k tomu, abychom věděli, že „kód umí najít to, co tam je".</p>
+
+<h2>3. Teď ta samá kontrola na reálných datech</h2>
+<pre><code>python code/14_pravidlo.py SPY QQQ
+
+REÁLNÁ DATA: SPY -&gt; QQQ
+  korelace posunu 1 v ladění: -0.236
+  pravidlo: kup QQQ, když SPY včera kleslo
+  cast         strategie   kup a drz
+  ladění          +3.0%      +28.4%
+  nevidená        -0.7%      +11.1%</code></pre>
+<p>Stejný kód, jiný výsledek. Pravidlo v ladění <b>zaostává</b> za prostým držením (3 % proti 28 %) a v nevidené části dokonce prodělává. Přitom korelace v ladění vypadala slušně. Tyhle dvě tabulky jsou celá lekce:</p>
+<ul>
+<li><b>Korelace není výnos.</b> Vztah může být statisticky viditelný a přesto z něj po nákladech nic nezbude.</li>
+<li><b>Víra v pravidlo musí přijít z nevidené části.</b> Ladění je místo, kde pravidlo vzniká – ne místo, kde se chválí.</li>
+</ul>
+<p>Připomeň si <a href="0013-jeden-rok-nedela-pravidlo.html">lekci 13</a>: i ta korelace −0,236 držela hlavně díky roku 2020. Takže tady nemáme ani stabilní vztah, ani zisk. Pravidlo zůstává v šuflíku.</p>
+
+<h2>4. Kdy bychom směli říct „kup"</h2>
+<p>Abychom pravidlu uvěřili, musely by se splnit tři věci – a zatím splněna není žádná:</p>
+<ol>
+<li>Vztah by obstál <a href="0013-jeden-rok-nedela-pravidlo.html">kontrolou vyřazení každého roku</a>.</li>
+<li>Výnos v nevidené části by byl <b>aspoň srovnatelný</b> s „kup a drž" – nejen kladný.</li>
+<li>Zbyl by po nákladech a po daních (viz <a href="0007-kratkodoba-strategie-naklady-dan.html">lekce 7</a>).</li>
+</ol>
+<p>Pokud by to všechno sedělo, teprve by přišel paper test – a teprve po tvém výslovném rozhodnutí reálný účet. Nic z toho dnes neporušujeme.</p>
+
+<h2>5. Zkouška</h2>
+<div class="quiz" data-src="#quiz-data"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"Proč se v pravidle používá výnos A posunutý o jeden den?","a":["Rozhodnutí má vycházet jen z toho, co jsme věděli včera.","Posun zlevňuje obchodní příkazy.","Korelace se bez posunu nedá vůbec spočítat.","Aby se cena B rovnala ceně A."],"c":0,"why":"Shift(1) brání vidění do budoucnosti - jinak by backtest lhal."},
+{"q":"Pravidlo mělo v ladění +3 % a v nevidené části -0,7 %, kup a drž přitom +11 %. Co to znamená?","a":["Pravidlo neobstálo; korelace nestačila ani na srovnání s benchmarkem.","Pravidlo je ziskové, jen se to v nevidené části neukázalo.","Stačí prodloužit ladění a výnos se opraví.","Náklady byly příliš nízké."],"c":0,"why":"Nevidená část je jediná důvěryhodná a v ní je pravidlo horší než prosté držení."},
+{"q":"Proč jsme nezačali rovnou s reálnými daty, ale s nastrojenou figurínou?","a":["Abychom ověřili, že kód umí najít vztah, o kterém víme, že tam je.","Figurína má vyšší výnos než skutečný trh.","Reálná data se nedají posouvat.","V reálných datech se korelace nepočítá."],"c":0,"why":"Kontrola na známém případě odhalí chybu kódu dřív, než ji připíšeme trhu."}
+]</script>
+<script src="../assets/quiz.js"></script>
+
+<h2>6. Úkol</h2>
+<ul>
+<li>Spusť <code>python code/14_pravidlo.py SPY EFA</code> a <code>python code/14_pravidlo.py QQQ SPY</code>.</li>
+<li>Řekni mi, jestli aspoň jedno z nich porazilo „kup a drž" v <b>nevidené</b> části. (Nečekám, že ano – chci, abys to uměl(a) přečíst sám/sama.)</li>
+</ul>
+<p><b>Příště (lekce 15):</b> sociální tlak a nálada jako další vstup – proč textová data jsou jiný druh dat a proč u nich AI snadno „předpoví" něco, co už věděla z minulosti.</p>
+<footer>Jsem tvůj učitel – ptej se: „proč je v tom náklad?", „je +3 % dost?", „kde jsem si znovu spletl hledání s testem?".</footer>
+</main></body></html>

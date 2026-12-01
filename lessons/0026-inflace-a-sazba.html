@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lekce 26 – Test hrany: inflace → sazba</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<p class="sub">Lekce 26 · cca 15 minut · navazuje na <a href="0025-zisk-a-spy.html">lekci 25</a></p>
+<h1>Test hrany: inflace → sazba</h1>
+<p class="sub">Cíl: otestovat poslední neprověřenou šipku původního grafu dřív, než k němu přidáme cokoliv dalšího.</p>
+
+<div class="warn">Výuka, ne investiční poradenství. Žádné obchodní pravidlo, žádné reálné příkazy. Korelace neumí určit příčinu ani směr šipky.</div>
+
+<h2>1. Co je to CPI a proč má zpoždění</h2>
+<p><b>CPI</b> (Consumer Price Index) je index cen zboží a služeb, které běžná domácnost kupuje. Řada <code>CPIAUCSL</code> z FREDu udává hodnotu za celý měsíc a v souboru má datum <b>prvního dne měsíce</b>. To ale <b>není den, kdy číslo vyšlo</b>.</p>
+<p>Úřad BLS zveřejňuje CPI kolem 10.–14. dne <b>následujícího</b> měsíce: data za říjen 2026 vyšla 10. 11. 2026, data za prosinec 2026 mají vyjít 13. 1. 2027. Použijeme opatrné pravidlo <code>měsíc + 1 měsíc + 15 dní</code>. Přijdeme o pár dní, ale nikdy nepoužijeme číslo dřív, než mohlo být známé.</p>
+<p class="note">Stejný typ opatrnosti jako v lekci 24 u zisků – jen tady je krok měsíční, ne čtvrtletní. V kódu je to <code>pd.Timestamp(den) + pd.DateOffset(months=1) + pd.Timedelta(days=15)</code>. Z řetězce <code>"2026-10-01"</code> to udělá <code>2026-11-16</code>.</p>
+<p><b>Meziroční inflace</b> je procentní změna CPI oproti stejnému měsíci před rokem. V kódu:</p>
+<p><code>inflace = (cpi / cpi.shift(12) - 1) * 100</code></p>
+<p><code>shift(12)</code> znamená „podívej se na řádek o 12 měsíců výš". Když máme CPI = 100 a před rokem bylo 100, inflace je 0 %. Když je teď 110 a před rokem 100, je to <code>(110 / 100 − 1) × 100 = +10 %</code>. Prvních 12 měsíců nemá s čím porovnat, proto jsou ve výsledku prázdné (<code>NaN</code>).</p>
+
+<h2>2. Jakou sazbu vlastně měříme</h2>
+<p>Tady je důležité zastavit se. Naše proměnná <code>sazba</code> v denních datech je <b>DGS10</b> – výnos desetileté státní půjčky, tedy cena, za kterou si vláda půjčuje na deset let. <b>Není to úrok, který stanoví centrální banka</b>; ten máme v datech v samostatném sloupci <code>cil</code>. Testujeme DGS10, protože to je uzel, který máme v grafu od lekce 19. Z výsledků proto neplyne nic o rozhodnutích Fedu.</p>
+<p><b>Bazický bod (bp)</b> je setina procentního bodu: z 4,43 % na 4,27 % je <code>−0,16</code> procentního bodu, tedy <code>−16 bp</code>. V kódu <code>sazba.diff() * 100</code> – <code>diff()</code> odečte předchozí řádek.</p>
+<p>Měsíční krok je tady v pořádku: na rozdíl od čtvrtletního zisku se DGS10 mění každý den, takže máme co porovnávat.</p>
+
+<table>
+<tr><th>Datum zveřejnění</th><th>CPI za měsíc</th><th>Inflace</th><th>Sazba DGS10</th><th>Změna sazby</th></tr>
+<tr><td>2026-10-16</td><td>2026-09</td><td>+10 %</td><td>4,43 %</td><td>—</td></tr>
+<tr><td>2026-11-16</td><td>2026-10</td><td>+10 %</td><td>4,27 %</td><td>−16 bp</td></tr>
+</table>
+<p class="note">Sazba ke dni zveřejnění se bere <code>merge_asof(..., direction="backward")</code> – poslední hodnota, která už byla známá. Když 16. den připadne na víkend, vezme se pátek, ne pondělí. První řádek nemá změnu, protože neexistuje předchozí měsíc; korelace ho stejně vynechá.</p>
+
+<h2>3. Co je skutečný test</h2>
+<p>Hypotéza z grafu říká: <b>vyšší inflace → vyšší sazba</b>. Ale pozor na časování. Změna sazby v řádku „stejný měsíc" se odehrála <b>předtím</b>, než jsme se o inflaci dozvěděli. Skutečnou kontrolou je až <b>příští měsíc</b>: <code>zmena_sazby_bp.shift(-1)</code>, tedy změna sazby v měsíci následujícím po zveřejnění CPI.</p>
+<p>Inflace je v datech od roku 1948, ale denní sazba až od 29. 11. 2016. Použitelných je tedy <b>118 párů</b>. Rozdělení zůstává stejné jako v lekci 22: ladicí ≤ 2022, nevidená ≥ 2023.</p>
+<table>
+<tr><th>Pár</th><th>Všechna data</th><th>Ladicí ≤ 2022</th><th>Nevidená ≥ 2023</th></tr>
+<tr><td>inflace ↔ změna sazby <b>ve stejném měsíci</b></td><td>+0,186 (118)</td><td>+0,229 (72)</td><td><b>+0,054</b> (46)</td></tr>
+<tr><td>inflace ↔ změna sazby <b>příští měsíc</b></td><td>+0,160 (118)</td><td>+0,208 (73)</td><td><b>−0,002</b> (45)</td></tr>
+</table>
+<p>V ladicí části to vypadá slibně (+0,229 a +0,208). V nevidené části ale korelace spadne téměř na nulu, respektive mírně pod ni. Stejně jako u sazby a zisku ani tady nemůžeme říct „hrana se potvrdila".</p>
+
+<h2>4. Překvapení: po letech je to jinak</h2>
+<p>Když stejnou korelaci spočítáme zvlášť pro každý rok (příští měsíc):</p>
+<table>
+<tr><th>Rok</th><th>2017</th><th>2018</th><th>2019</th><th>2020</th><th>2021</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>2026</th></tr>
+<tr><td>corr</td><td>−0,271</td><td>−0,037</td><td>−0,080</td><td>−0,616</td><td>−0,188</td><td>−0,094</td><td>−0,021</td><td>−0,481</td><td>−0,159</td><td>−0,059</td></tr>
+<tr><td>měsíců</td><td>12</td><td>12</td><td>12</td><td>12</td><td>12</td><td>12</td><td>12</td><td>12</td><td>11</td><td>10</td></tr>
+</table>
+<p>Všimni si rozporu: <b>celkem je korelace +0,160, ale každý jednotlivý rok je záporný</b>. Není to chyba kódu. Celkové číslo je taženo <b>rozdíly mezi roky</b> – například rok 2022 měl vysokou inflaci i velké zvyšování sazeb, zatímco roky 2017–2019 měly nízkou inflaci i mírný pohyb sazeb. Když tyto roky smícháme, vznikne kladná čára. Uvnitř každého roku je ale vztah opačný.</p>
+<p>Je to dobrá připomínka: jedno číslo „celkem" může říkat něco jiného než deset čísel „po letech". Uživatelé grafů se tu snadno nechají oklamat.</p>
+
+<h2>5. Co s hranou</h2>
+<p>Hranu <b>nezavrhujeme jako myšlenku, ale nemáme ji podloženou daty</b>. Mechanismu rozumíme – když ceny rostou, tržní sazby mohou reagovat – ale naše měřítko ho nepotvrdilo: v nevidené části mizí a po letech se směr obrací. Žádné obchodní pravidlo.</p>
+<p>Další meze: DGS10 je tržní výnos, ne rozhodnutí Fedu; měsíčních párů je jen 118 a změn sazby je v nich málo; sazba navíc reaguje i na mnoho jiných zpráv, nejen na CPI. Tím se tento graf uzavírá – všechny tři původní hrany byly otestovány a žádná neobstála jako pravidlo.</p>
+
+<h2>6. Zkouška</h2>
+<div class="quiz" data-src="#quiz-data"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"Proč posouváme datum CPI o měsíc a 15 dní?","a":["BLS zveřejňuje CPI až kolem 10.–14. dne následujícího měsíce; dřív bychom použili číslo, které ještě nebylo známé.","Protože se CPI počítá jen jednou za čtvrtletí.","Protože FRED uvádí datum konce měsíce.","Abychom dostali víc pozorování."],"c":0,"why":"První den měsíce je datum referenčního období, ne datum vydání. Opatrný posun brání vidění do budoucnosti."},
+{"q":"Co dělá cpi.shift(12) ve výpočtu inflace?","a":["Vrátí hodnotu CPI před 12 měsíci, aby se dala spočítat meziroční změna.","Posune data o 12 dní dopředu.","Vynechá prvních 12 řádků.","Vynásobí CPI dvanácti."],"c":0,"why":"shift(12) znamená hodnota o 12 řádků výš; podíl současné a této hodnoty minus jedna je meziroční inflace v procentech."},
+{"q":"Proč je pro test hrany důležitější změna sazby příští měsíc než ve stejném měsíci?","a":["Ve stejném měsíci se sazba změnila dřív, než jsme nové CPI zveřejnili; příští měsíc je až po něm.","Stejný měsíc má víc dat.","Korelace ve stejném měsíci je vždycky nulová.","Příští měsíc obsahuje méně událostí Fedu."],"c":0,"why":"Jen hodnota po zveřejnění může sloužit jako kontrola hypotézy; současná změna je pohyb, který nová inflace ještě nemohla ovlivnit."},
+{"q":"Co znamená, že celkem je korelace +0,160, ale každý rok zvlášť záporná?","a":["Celkové číslo je taženo rozdíly mezi roky, ne stabilním vztahem uvnitř roku; hrana není podložená.","Kód má chybu v shift(-1).","Každý rok má příliš mnoho měsíců.","Znamená to, že inflace sazbu určuje, ale jen v některých letech."],"c":0,"why":"Smíchání let s různou úrovní inflace a sazeb vytvoří kladnou korelaci, zatímco uvnitř jednotlivých let je směr opačný."}
+]</script>
+<script src="../assets/quiz.js"></script>
+
+<h2>7. Úkol</h2>
+<ul>
+<li>Spusť <code>python code/26_inflace_sazba.py</code> a <code>python code/test_inflace_sazba.py</code>.</li>
+<li>Vysvětli jednou větou, proč <code>2026-10-01</code> v CPI převádíme na <code>2026-11-16</code>.</li>
+<li>V tabulce po letech najdi rok s největší zápornou korelací a řekni, proč z jedné hodnoty nelze udělat pravidlo.</li>
+</ul>
+<p><b>Příště:</b> všechny tři hrany původního grafu jsou otestované. Další krok bude rozhodnutí, co do grafu přidat – ať už nový uzel, nebo jiný způsob kontroly, ne další hledání signálu ve stejných datech.</p>
+<footer>Jsem tvůj učitel – ptej se: „kdy bylo číslo zveřejněno?", „je to DGS10, nebo cíl Fedu?", „obstálo to v nevidené části a po letech?".</footer>
+</main></body></html>

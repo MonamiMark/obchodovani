@@ -20,15 +20,20 @@
 <ol>
 <li>Zaregistruj se na <a href="https://alpaca.markets/">alpaca.markets</a> (paper účet) a vygeneruj <b>paper</b> API klíč a secret.</li>
 <li>Nastav je jen pro aktuální terminál (nepíšou se do souboru):
-<pre><code>$env:ALPACA_KEY = "tvůj_paper_klíč"
+<pre><code># macOS / Linux
+export ALPACA_KEY="tvůj_paper_klíč"
+export ALPACA_SECRET="tvůj_paper_secret"
+
+# Windows (PowerShell)
+$env:ALPACA_KEY = "tvůj_paper_klíč"
 $env:ALPACA_SECRET = "tvůj_paper_secret"</code></pre></li>
-<li>Nainstaluj knihovnu: <code>code\.venv\Scripts\python -m pip install alpaca-py</code></li>
+<li>Nainstaluj knihovnu (po aktivaci prostředí): <code>python -m pip install alpaca-py</code></li>
 <li>Spusť skript bez příkazu:
-<pre><code>code\.venv\Scripts\python code\03_alpaca_paper.py</code></pre></li>
+<pre><code>python code/03_alpaca_paper.py</code></pre></li>
 <li>Až to vypíše stav účtu a cenu SPY, pošli příkaz nanečisto:
-<pre><code>code\.venv\Scripts\python code\03_alpaca_paper.py --objednat</code></pre></li>
+<pre><code>python code/03_alpaca_paper.py --objednat</code></pre></li>
 </ol>
-<div class="note">Skript je <a href="../code/03_alpaca_paper.py"><code>code/03_alpaca_paper.py</code></a>. Importy a bezpečné selhání bez klíčů jsem ověřil; s tvými klíči ho spustit nemohu, takže spojení a odeslání příkazu zatím nikdo nezkoušel. Pokud vyhodí chybu, vlož ji sem (bez klíčů) a opravíme ji.</div>
+<div class="note">Skript je <a href="../code/03_alpaca_paper.py"><code>code/03_alpaca_paper.py</code></a>. Spojení i paper objednávka byly později potvrzeny (29. 11. 2026); kompletní postup pro oba operační systémy je v <a href="../code/README.md"><code>code/README.md</code></a>. Pokud by skript vyhodil chybu, vlož ji sem (bez klíčů) a opravíme ji.</div>
 
 <h2>4. Tři bezpečnostní návyky</h2>
 <ul>

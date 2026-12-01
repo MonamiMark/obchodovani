@@ -25,9 +25,10 @@
 </ul>
 
 <h2>3. Cvičení: najdi chyby</h2>
-<p>Soubor <a href="../code/04_chybny_backtest.py"><code>code/04_chybny_backtest.py</code></a> je schválně chybný. Zkus ho spustit:</p>
-<pre><code>code\.venv\Scripts\python code\04_chybny_backtest.py SPY</code></pre>
-<p>Mně vyšlo <b>113,7 % ročně</b> proti 14,3 % u kup a drž. To je výsledek, který by měl vyvolat podezření, ne radost. Najdi tři chyby (nahlédni do kódu), pak teprve pokračuj.</p>
+<p>Soubor <a href="../code/04_chybny_backtest_puvodni.py"><code>code/04_chybny_backtest_puvodni.py</code></a> je schválně chybný. Zkus ho spustit:</p>
+<pre><code>python code/04_chybny_backtest_puvodni.py SPY</code></pre>
+<p class="note">Postup aktivace prostředí na macu i Windows: <a href="../code/README.md"><code>code/README.md</code></a>. Výsledek se může lišit podle aktuálních dat; podezřelé je už to, že je násobně vyšší než kup a drž.</p>
+<p>Výsledek by měl vyvolat podezření, ne radost. Najdi tři chyby (nahlédni do kódu), pak teprve pokračuj. Tvoje opravená verze je v <a href="../code/04_chybny_backtest.py"><code>code/04_chybny_backtest.py</code></a>.</p>
 <div class="quiz" data-src="#quiz-data"></div>
 <script type="application/json" id="quiz-data">[
 {"q":"Řádek signal = (close &gt; close.rolling(n).mean()).astype(int) chybí .shift(1). Co to způsobí?","a":["Strategie obchoduje podle ceny, kterou v té chvíli ještě nezná.","Strategie vždy obchoduje o den později, než by měla.","Strategie platí dvojnásobné náklady při každém obchodu.","Strategie přestane fungovat na datech s víkendy."],"c":0,"why":"Dnešní signál z dnešní uzavírací ceny se použije na dnešní výnos – vidění do budoucnosti."},
@@ -44,7 +45,7 @@
 cituj řádek a navrhni opravu. Nehodnoť, zda bude strategie výdělečná.</code></pre>
 <p>Věta „nehodnoť, zda bude výdělečná" je důležitá: tahá AI k ověřitelné práci, ne k věštění.</p>
 <h2>5. Domácí úkol (volitelný)</h2>
-<p>Oprav všechny tři chyby sám/sama (nápověda: kód je v <a href="../code/02_backtest.py"><code>02_backtest.py</code></a>). Výsledek pak porovnej se čísly z lekce 3. Případně vlož chybný skript sem a nech mě ho zrevidovat, abys viděl(a), co všechno najdu – a co přehlédnu.</p>
+<p>Oprav všechny tři chyby sám/sama (nápověda: kód je v <a href="../code/02_backtest.py"><code>02_backtest.py</code></a>); výsledek ulož jako <code>04_chybny_backtest.py</code>. Výsledek pak porovnej se čísly z lekce 3. Případně vlož chybný skript sem a nech mě ho zrevidovat, abys viděl(a), co všechno najdu – a co přehlédnu.</p>
 <p>Číst dál: <a href="https://arxiv.org/html/2512.23847v1">A Test of Lookahead Bias in LLM Forecasts</a> (primární zdroj k bodu 2).</p>
 <p><b>Příště (lekce 6):</b> denní/krátkodobá strategie a čím se liší: skluz, poplatky a daň v ČR počítaná do backtestu.</p>
 <footer>Jsem tvůj učitel – ptej se: „jak udělat walk-forward?", „co je point-in-time model?", „zrevidujme moji strategii".</footer>

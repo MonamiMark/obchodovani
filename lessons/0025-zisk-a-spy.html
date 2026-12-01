@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lekce 25 – Test hrany: zisk firem → SPY</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<p class="sub">Lekce 25 · cca 15 minut · navazuje na <a href="0024-zisk-firem.html">lekci 24</a></p>
+<h1>Test hrany: zisk firem → SPY</h1>
+<p class="sub">Cíl: zjistit, jestli čtvrtletní zisk obstojí ve stejné zkoušce jako sazba v lekci 22.</p>
+
+<div class="warn">Výuka, ne investiční poradenství. Žádné obchodní pravidlo, žádné reálné příkazy. Korelace neumí určit příčinu ani směr šipky.</div>
+
+<h2>1. Proč nemůžeme použít denní data</h2>
+<p>Zisk zveřejněný 2. 11. 2026 má hodnotu 4 709,453. Naši denní tabulku jsme ho „rozmazali" na všech dny od 2. 11. dál – protože novější číslo ještě nebylo známé. Ale <b>skutečnost je pořád jedno číslo za čtvrtletí</b>, ne 63 denních pozorování.</p>
+<p>Kdybychom ho porovnali s denním výnosem SPY, dostali bychom nesmysl: proměnná <code>zisk</code> by se vůbec nehýbala a korelace by neměla co měřit. Proto přejdeme na <b>čtvrtletní krok</b> – každé zveřejnění je jeden řádek.</p>
+
+<h2>2. Malá tabulka: co z toho uděláme</h2>
+<p>Z každého čtvrtletí spočítáme <b>růst zisku</b>: <code>(110 − 100) / 100 = +10 %</code>. V pandas je to <code>zisk.pct_change() * 100</code>. Pak vezmeme cenu SPY ke dni zveřejnění a spočítáme dva výnosy:</p>
+<ul>
+<li><b>vysledek_pred</b>: od minulého zveřejnění po tohle – čtvrtletí, jehož zisk právě vyšlo. Číslo tehdy ještě nebylo známé, takže <b>není to reakce na oznámení</b>, ale pohyb ceny, do kterého se vliv zisků už promítl (výsledky jednotlivých firem, odhady, makro zprávy).</li>
+<li><b>vysledek_pot</b>: od tohoto zveřejnění do dalšího. Tohle je <b>skutečná budoucnost</b>; reakci na oznámení obsahuje, ale ne jen ji – je to celé další čtvrtletí, ne jeden den.</li>
+</ul>
+<table>
+<tr><th>Zveřejnění</th><th>Zisk</th><th>Růst zisku</th><th>Cena SPY</th><th>výnos před</th><th>výnos po</th></tr>
+<tr><td>2025-08-01</td><td>100</td><td>—</td><td>100</td><td>—</td><td>+10 %</td></tr>
+<tr><td>2025-11-01</td><td>110</td><td>+10 %</td><td>110</td><td>+10 %</td><td>−10 %</td></tr>
+<tr><td>2026-02-01</td><td>99</td><td>−10 %</td><td>99</td><td>−10 %</td><td>—</td></tr>
+</table>
+<p class="note"><code>shift(1)</code> znamená „předchozí řádek", <code>shift(-1)</code> „následující řádek". Proto první řádek nemá výnos před a poslední nemá výnos po. <code>dropna()</code> v korelaci takové řádky vynechá – stejně jako v lekci 22.</p>
+<p class="note">Kdybychom chtěli <b>čistou reakci na oznámení</b>, museli bychom měřit výnos SPY jen v den zveřejnění, případně ještě den následující. Tady máme čtvrtletní okno, takže „výnos po" je směsí reakce a všeho ostatního, co přišlo potom.</p>
+<p>Den zveřejnění může být neděle, kdy se neobchoduje. <code>merge_asof(..., direction="backward")</code> proto vezme <b>poslední zavřenou cenu před tímto dnem</b>. Žádné číslo z budoucnosti.</p>
+
+<h2>3. Co ukázala data</h2>
+<p>Z 319 čtvrtletí CPROFIT máme <b>40 použitelných párů</b> – denní ceny SPY začínají až v listopadu 2016. Hypotéza čekala <b>kladnou</b> korelaci: vyšší zisk → vyšší výnos. Čísla (v závorce počet párů):</p>
+<table>
+<tr><th>Pár</th><th>Všechna data</th><th>Ladicí ≤ 2022</th><th>Nevidená ≥ 2023</th></tr>
+<tr><td>růst zisku ↔ výnos <b>před</b> zveřejněním</td><td>+0,072 (40)</td><td>+0,155 (23)</td><td><b>−0,252</b> (17)</td></tr>
+<tr><td>růst zisku ↔ výnos <b>po</b> zveřejnění</td><td>+0,041 (40)</td><td>+0,113 (24)</td><td><b>−0,262</b> (16)</td></tr>
+</table>
+<p>Čteme to pomalu. V ladicí části je korelace mírně kladná, přesně jak jsme čekali. V nevidené části je <b>obrácená</b>: když zisk víc rostl, SPY pak spíš klesal. Rozdíl je malý a vzorek je jen 16–17 čtvrtletí, takže bychom z něj neměli dělat žádný pevný výrok. Ale rozhodně nemůžeme říct „hrana se potvrdila".</p>
+<p>Všimni si ještě jedné věci: <b>korelace</b> s výnosem před zveřejněním a po něm jsou téměř stejné (+0,155 versus +0,113 v ladicí části, −0,252 versus −0,262 v nevidené). Samotné zveřejnění tedy vztah nezmění. Proč to tak je, z těchto čísel nepoznáme – trh může zisk čekat dopředu, nebo zisk jen kopíruje stav ekonomiky, který už v ceně je. Další důvod, proč ze zveřejnění nedělat signál.</p>
+
+<h2>4. Stabilita rok za rokem</h2>
+<p>Pro výnos po zveřejnění (ten jediný je skutečně dopředu):</p>
+<table>
+<tr><th>Rok</th><th>2017</th><th>2018</th><th>2019</th><th>2020</th><th>2021</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>2026</th></tr>
+<tr><td>corr</td><td>−0,900</td><td>+0,167</td><td>−0,632</td><td>−0,218</td><td>+0,508</td><td>+0,851</td><td>−0,717</td><td>−0,177</td><td>+0,693</td><td>−0,697</td></tr>
+<tr><td>čtvrtletí</td><td>4</td><td>4</td><td>4</td><td>4</td><td>4</td><td>4</td><td>4</td><td>4</td><td>4</td><td>4</td></tr>
+</table>
+<p>Znaménko se obrací <b>šestkrát za deset let</b>. Každý rok jsou jen čtyři čtvrtletí – jedno neobvyklé čtvrtletí může korelaci úplně převrátit. I hodnota −0,900 neznamená „silný vztah", ale „čtyři body náhodou sedí na klesající čáru".</p>
+
+<h2>5. Co s hranou</h2>
+<p>Stezně jako u sazby: <b>hranu nezavrhujeme jako myšlenku, ale nemáme ji podloženou daty</b>. Mechanismu rozumíme (zisk je mezistupeň mezi investicí a cenou), ale naše měřítko ho nepotvrdilo. Navíc měříme zisk celé ekonomiky, ne S&amp;P 500, a hodnoty jsou revidované.</p>
+<p>Žádné obchodní pravidlo. Kdybychom z +0,113 v ladicí části udělali „nakup po dobrých výsledcích", v nevidené části bychom dostali −0,262 a žádnou kontrolu rizika. Zůstáváme u grafu jako mapy hypotéz.</p>
+
+<h2>6. Zkouška</h2>
+<div class="quiz" data-src="#quiz-data"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"Proč jsme zisk neporovnávali s denním výnosem SPY?","a":["Jedno čtvrtletní číslo platí ~63 dní, takže by se denní proměnná vůbec nehýbala.","Denní výnos SPY se nedá spočítat.","Zisk se zveřejňuje každý den.","Korelace by byla vždycky +1."],"c":0,"why":"Zisk je jedno číslo za čtvrtletí; na denní ose je konstantní, takže denní korelace nemá co měřit."},
+{"q":"Který výnos je skutečnou předpovědí?","a":["Výnos po zveřejnění, protože v den zveřejnění ještě neznáme cenu dalšího čtvrtletí.","Výnos před zveřejněním, protože je větší.","Oba, protože korelace je symetrická.","Ani jeden, protože SPY se neobchoduje."],"c":0,"why":"Před zveřejněním je současný pohyb; po zveřejnění je budoucí a použitelné jako kontrola hypotézy."},
+{"q":"Co znamená výsledek −0,262 v nevidené části?","a":["Hypotéza kladného vztahu v nevidené části neobstála; vzorek je navíc malý.","Zisk firem klesal a SPY rostl, takže je to potvrzení.","Korelace se změnila, protože data byla špatně stažena.","Znamená to, že máme 262 čtvrtletí."],"c":0,"why":"Znaménko se oproti ladicí části obrátilo; z 16 párů nelze navíc dělat pevný závěr."},
+{"q":"Proč výnos před zveřejněním nemůže být reakcí na oznámení zisku?","a":["Číslo tehdy ještě nebylo zveřejněné.","Trh na zisky nikdy nereaguje.","SPY měl v předchozím čtvrtletí nulový výnos.","Korelace je symetrická, takže reakce neexistuje."],"c":0,"why":"Reakce musí nastat až po zveřejnění; výnos před ním zachycuje vliv zisků dřív, než statistika vyšla."}
+]</script>
+<script src="../assets/quiz.js"></script>
+
+<h2>7. Úkol</h2>
+<ul>
+<li>Spusť <code>python code/25_zisk_spy.py</code> a <code>python code/test_zisk_vs_spy.py</code>.</li>
+<li>Vysvětli jednou větou rozdíl mezi <code>vysledek_pred</code> a <code>vysledek_pot</code> na prostředním řádku malé tabulky.</li>
+</ul>
+<p><b>Příště:</b> máme neotestovanou ještě jednu hranu původního grafu – <b>inflace → sazba</b>. Zjistíme, jestli se dá měřit z měsíčního CPI, a otestujeme ji dřív, než k grafu přidáme cokoliv dalšího.</p>
+<footer>Jsem tvůj učitel – ptej se: „je to denní, nebo čtvrtletní krok?", „před zveřejněním, nebo po něm?", „obstálo to v nevidené části?".</footer>
+</main></body></html>

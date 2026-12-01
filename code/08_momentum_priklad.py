@@ -1,6 +1,6 @@
 """Lekce 8: nové řádky pandas na malém příkladu (3 měsíce, 2 ETF A a B).
 
-Spuštění: code\\.venv\\Scripts\\python code\\08_momentum_priklad.py
+Spuštění (po aktivaci prostředí, viz code/README.md): python code/08_momentum_priklad.py
 """
 import pandas as pd
 

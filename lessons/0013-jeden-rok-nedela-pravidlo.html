@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lekce 13 – Jeden rok nedělá pravidlo</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<p class="sub">Lekce 13 · cca 12 minut · navazuje na <a href="0012-predbiha-jedna-akcii-druhou.html">lekci 12</a></p>
+<h1>Jeden rok nedělá pravidlo</h1>
+<p class="sub">Cíl: umět jednoduchou kontrolou poznat, že výsledek drží jen díky jednomu výjimečnému období – dřív než z něj uděláš obchodní pravidlo.</p>
+
+<div class="warn">Výuka, ne investiční poradenství. Pořád pracujeme jen s čísly a historickými daty, ne s reálnými penězi.</div>
+
+<h2>1. Tvá věta je výchozí bod</h2>
+<p>Řekl(a) jsi: „Není to univerzální pravidlo, platilo to jen pro ten rok, mimochodem rok covidu." Přesně to data ukázala. Teď se naučíme <b>kontrolu</b>, která to odhalí pokaždé – nejen když to náhodou uvidíme v grafu.</p>
+
+<h2>2. Jak jedno číslo překvapí průměr</h2>
+<p>Představ si pět let s touto korelací:</p>
+<table>
+<tr><th>Rok</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>Průměr</th></tr>
+<tr><td>Korelace</td><td>−0,05</td><td>−0,08</td><td>−0,06</td><td><b>−0,36</b></td><td>−0,09</td><td><b>−0,13</b></td></tr>
+</table>
+<p>Průměr vypadá slušně. Ale vyndej čtvrtý rok a průměr klesne na <b>−0,07</b> – víc než na polovinu. Jedno jediné číslo z pěti udělalo většinu výsledku. Při hledání vztahů se to stává pořád, a nejde o chybu kódu.</p>
+
+<h2>3. Kontrola: vyndej postupně každý rok</h2>
+<p>Postup je jednoduchý a nepotřebuješ nové pojmy:</p>
+<ol>
+<li>Vezmeš data použitá k ladění.</li>
+<li>Vyřadíš rok 2016 a znovu spočítáš korelaci.</li>
+<li>Vrátíš ho, vyřadíš 2017, znovu spočítáš. A tak dál.</li>
+<li>Podíváš se, který rok výsledek změní nejvíc.</li>
+</ol>
+<p>Skript <a href="../code/13_jeden_rok.py"><code>code/13_jeden_rok.py</code></a> (spuštění po aktivaci prostředí podle <a href="../code/README.md"><code>code/README.md</code></a>) to udělá za tebe:</p>
+<pre><code>python code/13_jeden_rok.py SPY QQQ
+
+SPY -> QQQ: korelace posunu 1 v ladění = -0.236
+
+ vyřazený rok |  korelace |   rozdíl
+--------------------------------------
+         2016 |    -0.237 |   -0.001
+         2017 |    -0.240 |   -0.004
+         2018 |    -0.276 |   -0.039
+         2019 |    -0.256 |   -0.019
+         2020 |    -0.072 |   +0.165
+         2021 |    -0.254 |   -0.018
+
+Největší vliv má rok 2020: bez něj je korelace -0.072 (byla -0.236).</code></pre>
+<p>Všimni si sloupce <b>rozdíl</b>: u pěti let je to zanedbatelné, u roku 2020 je to +0,165. Skript proto řekne, že to není stabilní pravidlo.</p>
+
+<h2>4. Co nám to říká – a co ne</h2>
+<p class="note"><b>Neříká to:</b> „vztah neexistuje". Když jsme v <a href="0012-predbiha-jedna-akcii-druhou.html">lekci 12</a> vygenerovali čistou náhodu (<a href="../code/12_nahoda.py"><code>code/12_nahoda.py</code></a>), vycházel „nejlepší" posun jen kolem 0,05. Tady je 0,24, takže něco ve datech je.</p>
+<p><b>Říká to:</b> „nevíme, jestli to platí mimo rok 2020". A obchodní pravidlo potřebuje, aby platilo <i>i jindy</i>. Když výsledek závisí na jednom roce, nemáme co obchodovat – máme jen pěknou historickou povídku. Ta se do budoucna nepřenese.</p>
+<p>Další čtení: <a href="https://www.gwern.net/doc/economics/2016-mclean.pdf">McLean a Pontiff – Does Academic Research Destroy Stock Return Predictability?</a> – studie o tom, že mnoho „objevených" vztahů po publikaci zeslábne. Nenašli jsme ji kvůli této lekci, ale sedí k ní. Kdo chce hlouběji: López de Prado, <i>Advances in Financial Machine Learning</i> (v <code>RESOURCES.md</code> jako gaps).</p>
+
+<h2>5. Zkouška</h2>
+<div class="quiz" data-src="#quiz-data"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"Proč průměr pěti hodnot vypadal slušně, přestože čtyři byly malé?","a":["Jedna výrazně odlehlá hodnota průměr vytáhla nahoru.","Protože se korelace nesčítají.","Protože byl v souboru překlep.","Protože průměr se počítá jen z kladných hodnot."],"c":0,"why":"Průměr je citlivý na jednu extrémní hodnotu – přesně to se stalo s rokem 2020."},
+{"q":"Co dělá kontrola „vyndej postupně každý rok“?","a":["Ukazuje, zda výsledek závisí na jednom konkrétním roce.","Vymaže z dat špatné dny.","Přidá do výpočtu nové posuny.","Zaručí, že strategie bude zisková."],"c":0,"why":"Když jeden rok změní výsledek o polovinu, nemáme stabilní vztah."},
+{"q":"Když vztah vydrží i bez libovolného jednoho roku, znamená to, že je to obchodní pravidlo?","a":["Ne – je to jen nutná kontrola, ne důkaz ziskovosti.","Ano – pak už stačí jen zadat příkaz.","Ano – korelace pak nemůže klesnout.","Ne – znamená to, že data jsou chybná."],"c":0,"why":"Stabilita je první filtr; teprve pak přijde backtest pravidla a náklady."}
+]</script>
+<script src="../assets/quiz.js"></script>
+
+<h2>6. Úkol</h2>
+<ul>
+<li>Spusť <code>python code/13_jeden_rok.py SPY EFA</code> a <code>python code/13_jeden_rok.py QQQ SPY</code>.</li>
+<li>Řekni mi, který rok měl největší vliv a jestli se u obou párů shoduje.</li>
+</ul>
+<p><b>Příště (lekce 14):</b> od korelace k pravidlu – jak napsat „když A roste, koupím B" tak, abychom si znovu nepletli hledání s testováním.</p>
+<footer>Jsem tvůj učitel – ptej se: „proč zrovna tento rok?", „co když jich bude výjimečných pět?", „kdy už bude dost dat?".</footer>
+</main></body></html>

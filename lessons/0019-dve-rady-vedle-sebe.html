@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lekce 19 – Dvě řady vedle sebe</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<p class="sub">Lekce 19 · cca 15 minut · navazuje na <a href="0018-prvni-graf-sp500.html">lekci 18</a></p>
+<h1>Dvě řady vedle sebe</h1>
+<p class="sub">Cíl: rozumět každému řádku skriptu, který z šesti řádků dat udělá jednu zarovnanou tabulku.</p>
+
+<div class="warn">Výuka, ne investiční poradenství. Data slouží jen k pochopení grafu, ne k obchodnímu rozhodnutí.</div>
+
+<h2>1. Co se stalo</h2>
+<p>Skript <a href="../code/18_data.py"><code>code/18_data.py</code></a> (spuštění po aktivaci podle <a href="../code/README.md"><code>code/README.md</code></a>) stáhl desetiletou úrokovou sazbu ze <a href="https://fred.stlouisfed.org/series/DGS10">FRED</a> a spojil ji s cenou SPY, kterou už máme doma. Výsledek:</p>
+<pre><code>   spolecnych dnu: 2495
+   od 2016-11-28 do 2026-11-25
+
+                   SPY  sazba  sazba_vcera
+2016-11-29  188.656128   2.30         2.32
+2016-11-30  188.203491   2.37         2.30
+2016-12-01  187.511765   2.45         2.37</code></pre>
+<p>Čísla v prvním sloupci jsou <b>datum</b>. Dvě řady mají různé začátky – FRED sahá do roku 1962, SPY až do roku 2016 – takže jsme vzali jen dny, které mají obě. To je první konkrétní přínos grafu: víme, kolik dat máme k dispozici, <b>2495 dnů</b>.</p>
+
+<h2>2. Každý řádek kódu na malé tabulce</h2>
+<p>Zkusíme to na třech dnech. SPY má cenu, FRED má sazbu, ale ve středu sazbu nezměřil (FRED to označuje tečkou):</p>
+<table>
+<tr><th>Datum</th><th>SPY</th><th>Sazba ze FRED</th></tr>
+<tr><td>Pondělí</td><td>100</td><td>2,0</td></tr>
+<tr><td>Úterý</td><td>101</td><td>2,1</td></tr>
+<tr><td>Středa</td><td>99</td><td>.</td></tr>
+</table>
+
+<h3>2.1 Načtení: <code>index_col="Date", parse_dates=True</code></h3>
+<p>První sloupec se z obyčejného textu stane <b>popiskem řádku</b> a zároveň skutečným datem. Díky tomu může tabulka poznat, že „pondělí" je před „úterým", a oba soubory k sobě snadno přiradit.</p>
+
+<h3>2.2 Vyčištění: <code>replace(".", pd.NA).dropna()</code></h3>
+<p>Tečka znamená „data nejsou". <code>replace</code> ji nahradí prázdnou hodnotou a <code>dropna()</code> smaže celý řádek, kde něco chybí. Ze tří dnů zůstanou dva:</p>
+<table>
+<tr><th>Datum</th><th>Sazba</th></tr>
+<tr><td>Pondělí</td><td>2,0</td></tr>
+<tr><td>Úterý</td><td>2,1</td></tr>
+</table>
+
+<h3>2.3 Spojení: <code>pd.DataFrame({"SPY": ..., "sazba": ...}).dropna()</code></h3>
+<p>Vytvoříme novou tabulku se dvěma sloupci. Pandas je sám srovná podle data – nemusíme psát žádné cykly. Kde jedna řada chybí, tam vznikne díra; <code>dropna()</code> ji odstraní.</p>
+<table>
+<tr><th>Datum</th><th>SPY</th><th>Sazba</th></tr>
+<tr><td>Pondělí</td><td>100</td><td>2,0</td></tr>
+<tr><td>Úterý</td><td>101</td><td>2,1</td></tr>
+</table>
+
+<h3>2.4 Posun: <code>shift(1)</code></h3>
+<p>Už znáš <code>shift(1)</code> z <a href="0012-predbiha-jedna-akcii-druhou.html">lekce 12</a>. Posune sloupec o jeden řádek dolů – tedy místo dnešní sazby dostaneš včerejší:</p>
+<table>
+<tr><th>Datum</th><th>SPY</th><th>sazba_vcera</th></tr>
+<tr><td>Pondělí</td><td>100</td><td>— (neznáme)</td></tr>
+<tr><td>Úterý</td><td>101</td><td>2,0</td></tr>
+</table>
+<p>První řádek pak zase zmizí s <code>dropna()</code>. Proč to děláme? Sazba se určuje z uzávěrových kotací a <b>zveřejní se až po uzávěrce burzy</b>. Když se v 15:59 rozhodujeme, dnešní hodnotu ještě neznáme – včerejší ano. Není to nic nového pod sluncem, jen to musíme v kódu dodržet.</p>
+
+<h3>2.5 Uložení: <code>to_csv(...)</code></h3>
+<p>Poslední řádek zapíše výsledek do <code>code/data/graf_sp500.csv</code>, aby se k němu dala vrátit i příští lekce. Čárka v názvu znamená „hodnoty oddělené čárkami" – formát, který umí i Excel.</p>
+
+<h2>3. Co umíme a co ještě ne</h2>
+<p>Umíme připravit data pro první větev grafu: <code>sazba_vcera → SPY</code>. Máme 2495 dnů, tedy dost bodů na rozdělení na ladicí a nevidenou část. Zatím jsme ale <b>nezkoumali žádný vztah</b> – tabulka je jen připravená půda. Druhá větev (zisky firem) má data čtvrtletně a přibude později; inflace měsíčně.</p>
+
+<h2>4. Zkouška</h2>
+<div class="quiz" data-src="#quiz-data"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"Co přesně dělá příkaz dropna()?","a":["Smaže řádky, kde něco chybí.","Přičte jednu k ceně akcie.","Posune data o celý rok zpět.","Přidá sloupec s denním výnosem."],"c":0,"why":"dropna odstraní neúplné řádky; vzniklé díry by jinak zkreslily porovnání."},
+{"q":"Proč v tabulce používáme sloupec sazba_vcera?","a":["Sazba se zveřejní až po uzávěrce.","Včerejší sazba je vždy vyšší.","Dnešní sazba vůbec neexistuje.","Posun vyžaduje burzovní pravidlo."],"c":0,"why":"V době rozhodnutí ještě dnešní sazba známá není; včerejší už ano."},
+{"q":"Co je obsahem souboru graf_sp500.csv?","a":["Tři sloupce: SPY, sazba, sazba_vcera.","Jen data stažená přímo z FRED.","Seznam firem v indexu S&P 500.","Výsledek backtestu obchodního pravidla."],"c":0,"why":"Je to zarovnaná tabulka připravená pro další analýzu, ne ještě výsledek testu."}
+]</script>
+<script src="../assets/quiz.js"></script>
+
+<h2>5. Úkol</h2>
+<ul>
+<li>Spusť <code>python code/18_data.py</code> a podívej se na první řádek výsledku v <code>code/data/graf_sp500.csv</code>.</li>
+<li>Vysvětli mi na naší třídenní tabulce, proč má úterý v sloupci <code>sazba_vcera</code> hodnotu 2,0 a pondělí prázdné místo.</li>
+</ul>
+<p><b>Příště:</b> podíváme se, zda se dil v grafu vůbec ukazuje – a že i pěkná křivka může být jen náhoda.</p>
+<footer>Jsem tvůj učitel – ptej se: „co dělá tenhle řádek s tabulkou?", „proč zrovna posun o jeden den?", „je už výsledek, nebo jen data?".</footer>
+</main></body></html>
