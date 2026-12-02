@@ -49,6 +49,7 @@ python code/ai_infrastruktura.py --stahni  # stáhne závěry GRID, XLU, SPY a p
 python code/krizeni_prumeru.py    # SMA 20/50 na AAPL po stažení dat příkazem 01_stahni_data.py AAPL 11
 python code/vyhled_maloobchod.py # reakce WMT a TGT po změně ročního výhledu, benchmark XRT
 python code/mesicni_vyber_spy.py --stahni # měsíční výběr z pravidel s možností držet SPY
+python code/navrat_k_maximu.py --stahni # nákup sektorů v propadu a prodej při novém maximu
 ```
 
 Bez aktivace můžeš použít přímo `code/.venv/bin/python` (mac) nebo `code\.venv\Scripts\python` (Windows).
