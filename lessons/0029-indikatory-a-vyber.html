@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lekce 29 – 10 indikátorů, časové skóre a výběr</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<p class="sub">Lekce 29 · cca 20 minut · navazuje na experimenty s časovými okny a na <a href="0026-inflace-a-sazba.html">lekci 26</a></p>
+<h1>10 indikátorů: rytmus, nebo šum?</h1>
+<p class="sub">Cíl: otestovat, jestli se dá podle nedávné úspěšnosti přepínat mezi technickými indikátory.</p>
+
+<div class="warn">Výuka, ne investiční poradenství. Žádné obchodní pravidlo, žádné reálné příkazy. Hladká křivka neznamená předvídatelnost.</div>
+
+<h2>1. Co je technický indikátor</h2>
+<p><b>Technický indikátor</b> je číslo nebo pravidlo spočtené z minulých cen. Nepoužívá zprávy, zisky ani ekonomiku — jen historii ceny. V této lekci každý indikátor vrací jednoduchý <b>signál</b>: <code>1</code> = drž SPY další den, <code>0</code> = buď mimo.</p>
+<p>Vybrali jsme 10 indikátorů, všechny z denního <code>Close</code>:</p>
+<table>
+<tr><th>Indikátor</th><th>Signál 1 když</th><th>Typ</th></tr>
+<tr><td>SMA20</td><td>zavření je nad průměrem 20 dní</td><td>krátký trend</td></tr>
+<tr><td>SMA50</td><td>zavření je nad průměrem 50 dní</td><td>střední trend</td></tr>
+<tr><td>SMA20/50</td><td>SMA20 je nad SMA50</td><td>vztah dvou oken</td></tr>
+<tr><td>Mom10</td><td>výnos za 10 dní je kladný</td><td>krátký impuls</td></tr>
+<tr><td>Mom20</td><td>výnos za 20 dní je kladný</td><td>střední impuls</td></tr>
+<tr><td>RSI14&gt;50</td><td>RSI(14) je nad 50</td><td>momentum</td></tr>
+<tr><td>RSI14&lt;30</td><td>RSI(14) je pod 30</td><td>přeprodanost</td></tr>
+<tr><td>BB nízko</td><td>Close &lt; SMA20 − 2×směr. odchylka 20</td><td>mean reversion</td></tr>
+<tr><td>BB vysoko</td><td>Close &gt; SMA20 + 2×směr. odchylka 20</td><td>breakout</td></tr>
+<tr><td>Vol klid</td><td>směr. odchylka 20 klesla oproti před 5 dny</td><td>zklidnění</td></tr>
+</table>
+<p class="note"><b>SMA</b> (simple moving average) = klouzavý průměr, průměr posledních N zavření. <b>RSI</b> (Relative Strength Index) porovnává průměrné zisky a ztráty za N dní; 0–100. <b>Bollingerova pásma</b> (BB) jsou SMA ± 2 násobek směrodatné odchylky — měří, jak daleko je cena od nedávného průměru.</p>
+
+<h2>2. Jak měřit „kolik vydělal"</h2>
+<p>Signál je známý na závěru dne <code>D</code>. Výnos, který bychom tím získali, je až další den:</p>
+<p><code>vydelek_D = signal_D × vysledek_{D+1}</code></p>
+<p>To je důležité: signál nesmí používat zítřejší cenu. Když indikátor říká 1 a další den SPY vyroste o +0,5 %, výdělek je +0,5 %. Když říká 0, výdělek je 0 % (jsi mimo trh).</p>
+<p><b>Skóre</b> je součet posledních 20 výdělků. Ale pozor: výdělek dne D je známý až po dni D+1. Proto se skóre počítá z posunuté řady: <code>v.shift(1).rolling(20).sum()</code>. Tohle byla v první verzi chyba — bez posunu by skóre vidělo budoucnost. Po opravě výsledky vypadaly úplně jinak.</p>
+
+<h2>3. Jednotlivé indikátory na SPY</h2>
+<p>Průměrný denní výdělek v dnech, kdy indikátor dával signál 1 (SPY, 2016–2026):</p>
+<table>
+<tr><th>Indikátor</th><th>aktivních dní</th><th>průměr / den</th></tr>
+<tr><td>SMA20</td><td>1715</td><td>+0,054 %</td></tr>
+<tr><td>Mom10</td><td>1644</td><td>+0,069 %</td></tr>
+<tr><td>Vol klid</td><td>1205</td><td>+0,075 %</td></tr>
+<tr><td>RSI14&lt;30</td><td>117</td><td>+0,372 %</td></tr>
+<tr><td>BB nízko</td><td>117</td><td>+0,499 %</td></tr>
+<tr><td>BB vysoko</td><td>117</td><td>-0,011 %</td></tr>
+</table>
+<p>RSI&lt;30 a BB nízko vypadají nápadně, ale mají jen 117 dní z 2514. Malý vzorek může vypadat jako rytmus.</p>
+
+<h2>4. Strategie přepínání</h2>
+<p>Myšlenka: na konci dne D spočítat 20denní skóre každého indikátoru a na den D+1 použít signál toho s nejvyšším skóre. Zkoušeli jsme top 1, top 2 a top 3. Srovnání je <b>vždy v fondu</b> — benchmark, kdy držíš SPY každý den.</p>
+<table>
+<tr><th>SPY, neviděná ≥2023</th><th>průměr / den</th><th>suma</th></tr>
+<tr><td>vždy SPY</td><td>+0,076 %</td><td>+74,17 %</td></tr>
+<tr><td>top 1 (20d skóre)</td><td>+0,012 %</td><td>+11,55 %</td></tr>
+<tr><td>top 2 (20d skóre)</td><td>+0,028 %</td><td>+27,16 %</td></tr>
+<tr><td>top 3 (20d skóre)</td><td>+0,034 %</td><td>+33,03 %</td></tr>
+</table>
+<p>Top výběr podle nedávné úspěšnosti <b>neporazil vždy v fondu</b>. Stejný vzor vyšel na QQQ a i při okně 60 dní, i při variantě „jen kladné skóre, jinak hotovost".</p>
+
+<h2>5. Co si z toho odnést</h2>
+<p>Časový průběh skóre je vidět (graf v <code>code/data/indikatory_skore.html</code>). Křivky jsou plynulejší než denní výnosy, protože sčítají 20 dní. Ale plynulost neznamená, že příští bod na křivce víš. Nedávná úspěšnost se na těchto datech nechovala jako stabilní rytmus, spíš jako šum.</p>
+<p>Další poučení: lookahead chyba dokázala udělat špatnou strategii „krásnou". Proto každou metriku, která rozhoduje, kontrolujeme: je známá v čase rozhodnutí?</p>
+
+<h2>6. Zkouška</h2>
+<div class="quiz" data-src="#quiz-data"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"Proč je výdělek definovaný jako signal_D × výnos_{D+1}?","a":["Signál je známý na závěru dne D, ale výnos z něj získáme až další den.","Protože výnos_{D+1} je vždy kladný.","Protože indikátory fungují jen jeden den.","Aby byl součet výdělků větší."],"c":0,"why":"V čase rozhodnutí znáš signál a dnešní zavření, ne zítřejší výnos; jinak by to byl lookahead."},
+{"q":"Proč se skóre počítá jako v.shift(1).rolling(20).sum()?","a":["Výdělek dne D obsahuje výnos D+1, který na konci dne D ještě neznáme; shift(1) ho vyřadí.","Shift(1) zrychlí výpočet.","Rolling(20) bez shiftu by byl příliš hladký.","Protože pandas vyžaduje shift před rolling."],"c":0,"why":"Bez posunu by rolling skóre používalo budoucí výnos a strategie by vypadala lépe, než ve skutečnosti je."},
+{"q":"Co znamená benchmark 'vždy v fondu'?","a":["Každý den držíš fond, bez přepínání; slouží jako základní srovnání.","Že indikátor nikdy nedá signál 0.","Že fond nikdy neklesne.","Že se počítá složené úročení."],"c":0,"why":"Je to jednoduchá základní čára: složitější strategie má smysl zkoumat jen pokud ji v neviděné části poráží."},
+{"q":"RSI14<30 měl na SPY průměr +0,372 % za den. Co z toho plyne?","a":["Je to zajímavé, ale jen 117 dní z 2514; malý vzorek nestačí na pravidlo.","Je to nejlepší indikátor a měl by se vždy použít.","Znamená to, že SPY vždy roste po přeprodanosti.","Plynulá křivka skóre to potvrzuje."],"c":0,"why":"Vysoký průměr na malém počtu událostí může být náhoda; bez kontroly na neviděné části a většího vzorku z něj pravidlo neděláme."}
+]</script>
+<script src="../assets/quiz.js"></script>
+
+<h2>7. Úkol</h2>
+<ul>
+<li>Spusť <code>python code/29_indikatory.py</code> a <code>python code/test_indikatory.py</code>.</li>
+<li>Otevři <code>code/data/indikatory_skore.html</code> a podívej se, jestli „plynulá" křivka znamená stabilní výsledek v tabulce.</li>
+<li>Zkus v kódu změnit <code>okno_skore</code> na 60 a porovnej s 20: <code>main("SPY", okno_skore=60)</code>.</li>
+</ul>
+<p><b>Příště:</b> místo přepínání indikátorů se můžeme podívat na jiný druh „rytmu" — třeba režimy volatility, kdy se trh chová jinak v klidu a jinak v pohybu.</p>
+<footer>Jsem tvůj učitel – ptej se: „je to známé v čase rozhodnutí?", „kolik dní to má?", „obstálo to v nevidené části?".</footer>
+</main></body></html>

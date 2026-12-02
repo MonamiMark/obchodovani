@@ -15,6 +15,8 @@ Kontrola: `python -c "import pandas, yfinance, alpaca, requests, bs4; print('OK'
 
 ## Každodenní použití
 
+Výsledky jsou v [přehledu otestovaných hypotéz](../learning-records/PREHLED-TESTU.md).
+
 Po aktivaci je příkaz na obou systémech stejný (lomítka fungují i ve Windows):
 
 ```
@@ -35,6 +37,18 @@ python code/25_zisk_spy.py        # otestuje hranu zisk firem -> SPY na čtvrtle
 python code/test_zisk_vs_spy.py   # kontrola růstu zisku a výnosů na malé tabulce
 python code/26_inflace_sazba.py   # otestuje hranu inflace -> sazba (DGS10) na měsíčních datech
 python code/test_inflace_sazba.py # kontrola data zveřejnění CPI a zarovnání sazby na malé tabulce
+python code/27_pohlceni.py        # otestuje býčí pohlcení jako vztah dvou svíček
+python code/test_pohlceni.py      # kontrola pohlcení a klouzavého průměru na malé tabulce
+python code/28_okna.py            # otestuje souhlas 5/20/60denních oken
+python code/test_okna.py          # kontrola výnosů oken a souhlasu na malé tabulce
+python code/29_indikatory.py      # 10 indikátorů, skóre v čase, výběr top 1/2/3
+python code/test_indikatory.py    # kontrola RSI, výdělků, skóre bez lookaheadu a výběru
+python code/30_odraz.py           # odrazové zóny: medián/průměr dokončených poklesů/růstů, SPY+QQQ
+python code/test_odraz.py         # kontrola odrazových zón na malé tabulce
+python code/ai_infrastruktura.py --stahni  # stáhne závěry GRID, XLU, SPY a porovná koš se SPY
+python code/krizeni_prumeru.py    # SMA 20/50 na AAPL po stažení dat příkazem 01_stahni_data.py AAPL 11
+python code/vyhled_maloobchod.py # reakce WMT a TGT po změně ročního výhledu, benchmark XRT
+python code/mesicni_vyber_spy.py --stahni # měsíční výběr z pravidel s možností držet SPY
 ```
 
 Bez aktivace můžeš použít přímo `code/.venv/bin/python` (mac) nebo `code\.venv\Scripts\python` (Windows).
@@ -49,4 +63,4 @@ Klíče nikdy nevkládej do kódu, souboru ani do chatu. Skript `03_alpaca_paper
 
 ## Data
 
-Skripty ukládají stažená data do `code/data/` (taktéž mimo git). První spuštění každého backtestu proto předchází `01_stahni_data.py`; skripty `08_momentum.py` a `09_naklady_a_ucits.py` si svá data stáhnou samy. Pro graf příčin vznikají `graf_sp500.csv` (SPY + sazba) a `graf_sp500_zasahy.csv` (navíc denní výnos, změna sazby a příznaky jednání) a `graf_sp500_rozhodnuti.csv` (cíl Fedu, změna cíle, dvouletý výnos a zařazení do skupin) a `graf_sp500_zisky.csv` (navíc čtvrtletní zisk firem zarovnaný na dny). Skript `26_inflace_sazba.py` si stahuje měsíční CPI (`CPIAUCSL`) přímo z FREDu a žádný nový soubor neukládá. Skripty `20_zasahy.py`, `21_rozhodnuti.py`, `24_zisky.py` a `26_inflace_sazba.py` potřebují připojení k internetu – čtou oficiální kalendáře Federal Reserve a řady FRED.
+Skripty ukládají stažená data do `code/data/` (taktéž mimo git). První spuštění každého backtestu proto předchází `01_stahni_data.py`; skripty `08_momentum.py` a `09_naklady_a_ucits.py` si svá data stáhnou samy. Pro graf příčin vznikají `graf_sp500.csv` (SPY + sazba) a `graf_sp500_zasahy.csv` (navíc denní výnos, změna sazby a příznaky jednání) a `graf_sp500_rozhodnuti.csv` (cíl Fedu, změna cíle, dvouletý výnos a zařazení do skupin) a `graf_sp500_zisky.csv` (navíc čtvrtletní zisk firem zarovnaný na dny). Skript `26_inflace_sazba.py` si stahuje měsíční CPI (`CPIAUCSL`) přímo z FREDu a žádný nový soubor neukládá. Skript `29_indikatory.py` ukládá `code/data/indikatory_skore*.csv` a `*.html` (časový průběh skóre) a může pracovat i s jinými tickery, např. `main("QQQ", okno_skore=60)`. Skript `30_odraz.py` testuje odrazové zóny (okno 60d, medián/průměr) na SPY a QQQ; další tickery (např. GLD, XLE) lze stáhnout přes `01_stahni_data.py` a spustit `from odraz import main; main("GLD")`. Skripty `20_zasahy.py`, `21_rozhodnuti.py`, `24_zisky.py` a `26_inflace_sazba.py` potřebují připojení k internetu – čtou oficiální kalendáře Federal Reserve a řady FRED.

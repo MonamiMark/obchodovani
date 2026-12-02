@@ -89,3 +89,44 @@ _Avoid_: „procento" (0,16 procentního bodu = 16 bp, ne 0,16 bp)
 
 **Cíl Fedu**:
 Úrok, který stanoví centrální banka; v našich denních datech sloupec `cil`. Není totéž jako `sazba` (DGS10), která je tržním výnosem desetileté státní půjčky.
+
+## Technické indikátory (lekce 29)
+
+**SMA (klouzavý průměr)**:
+Simple Moving Average – průměr posledních N zavíracích cen. SMA20 používá 20 dní. Používá jen minulá data.
+_Avoid_: „průměr" bez uvedení okna
+
+**RSI (Relative Strength Index)**:
+Číslo 0–100, které porovnává průměrné zisky a ztráty za N dní. Nízké RSI (např. < 30) se často popisuje jako přeprodanost, vysoké (> 70) jako překoupenost; v lekci ho testujeme jako signál, ne jako pravdu.
+
+**Bollingerova pásma**:
+SMA20 ± 2 násobky směrodatné odchylky za 20 dní. Měří, jak daleko je cena od nedávného průměru; „nízko" znamená pod dolním pásmem.
+
+**Signál indikátoru**:
+Pravidlo převedené na 0/1: 1 = drž další den, 0 = buď mimo. Signál musí být známý na závěru dne rozhodnutí.
+
+**Výdělek indikátoru**:
+`signál_D × výnos_{D+1}`. Používá zítřejší výnos, takže ho známe až po dni D+1.
+
+**Skóre indikátoru**:
+Rolling součet známých výdělků za posledních N dní. V kódu `v.shift(1).rolling(N).sum()`, aby nevidělo budoucnost.
+
+**Benchmark „vždy v fondu"**:
+Srovnávací čára: každý den signál 1. Strategie má smysl zkoumat jen pokud ji v neviděné části poráží.
+
+## Odrazové zóny (lekce 30)
+
+**Dokončený pokles**:
+Souvislá série dnů, kdy `Close` klesá den za dnem. Vrchol je zavření před sérií, dno poslední zavření série. Velikost = `(vrchol - dno) / vrchol * 100 %`. Do historie se počítá až v den potvrzeného obratu.
+
+**Dokončený růst**:
+Symetricky k poklesu: souvislá série růstů, velikost `(vrchol - dno) / dno * 100 %`, potvrzený při prvním dni dolů/rovně.
+
+**Práh odrazu**:
+Medián nebo průměr velikostí dokončených poklesů/růstů za posledních `x` obchodních dní. Používá jen dokončené pohyby známé v čase rozhodnutí.
+
+**Aktuální (nedokončený) pokles/růst**:
+Rozjetý pohyb, který ještě nemá potvrzený obrat. Může vyvolat signál, ale nesmí se započítat do historického prahu jako dokončený.
+
+**Mimo trh / hotovost**:
+Signál 0 v jednoduché strategii: nedržíš fond, výdělek za den je 0 %. Neznamená shortování.

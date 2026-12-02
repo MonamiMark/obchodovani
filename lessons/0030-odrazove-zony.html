@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lekce 30 – Odrazové zóny</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<p class="sub">Lekce 30 · cca 20 minut · navazuje na <a href="0029-indikatory-a-vyber.html">lekci 29</a></p>
+<h1>Odrazové zóny: průměrný pokles před odrazem</h1>
+<p class="sub">Cíl: otestovat, jestli velikost nedávných poklesů/růstů pomáhá načasovat nákup a prodej.</p>
+
+<div class="warn">Výuka, ne investiční poradenství. Žádné obchodní pravidlo. Výsledek je závislý na definici, fondu, období a nezahrnuje poplatky, skluz ani daně.</div>
+
+<h2>1. Co je „odrazová zóna" v této lekci</h2>
+<p><b>Odrazová zóna</b> tu není magická čára na grafu. Je to jednoduché pravidlo postavené z minulých pohybů:</p>
+<ul>
+<li><b>Pokles</b> = souvislá série dnů, kdy zavření <code>Close</code> klesá den za dnem. Vrchol je zavření před sérií, dno je poslední zavření série.</li>
+<li><b>Velikost poklesu</b> = <code>(vrchol - dno) / vrchol * 100 %</code>.</li>
+<li><b>Dokončený pokles</b> se počítá až v den, kdy cena přestane klesat (odraz je potvrzený). Nedokončený pokles se do průměru/mediánu nepočítá jako historie, ale může vyvolat signál.</li>
+<li><b>Práh</b> = medián nebo průměr velikostí dokončených poklesů za posledních <code>x = 60</code> obchodních dní.</li>
+</ul>
+<p>Pro prodej je to symetricky: souvislý růst, dno před růstem, vrchol růstu, práh z dokončených růstů.</p>
+
+<h2>2. Pravidlo signálu</h2>
+<p><b>Nákup</b>: aktuální (i nedokončený) pokles je větší než práh dokončených poklesů. Při nákupu držím pozici. <b>Prodej</b>: aktuální růst je větší než práh dokončených růstů. Prodej znamená hotovost (signál 0). Když nepřijde opačný signál, držím předchozí stav.</p>
+<p>Signál je známý na závěru dne D, výnos se počítá z dalšího dne: <code>vydelek_D = signal_D × výnos_{D+1}</code>. Žádný pohled do budoucnosti.</p>
+
+<h2>3. Výsledky napříč rodinami fondů</h2>
+<p>Testovali jsme SPY (široký US akciový), QQQ (tech), GLD (zlato/komodita) a XLE (energetický sektor). Porovnání je <b>vždy v fondu</b> — držet každý den.</p>
+<table>
+<tr><th>Fond</th><th>Období</th><th>vždy</th><th>median</th><th>mean</th></tr>
+<tr><td>SPY</td><td>≥2023</td><td>+0,0758 % / +74,17 %</td><td>+0,0277 % / +27,13 %</td><td>+0,0318 % / +31,13 %</td></tr>
+<tr><td>QQQ</td><td>≥2023</td><td>+0,1054 % / +103,43 %</td><td>+0,0502 % / +49,27 %</td><td>+0,0465 % / +45,65 %</td></tr>
+<tr><td>GLD</td><td>≥2023</td><td>+0,0756 % / +74,14 %</td><td>+0,0561 % / +55,07 %</td><td>+0,0455 % / +44,67 %</td></tr>
+<tr><td>XLE</td><td>≥2023</td><td>+0,0634 % / +62,19 %</td><td>+0,0096 % / +9,45 %</td><td>+0,0363 % / +35,57 %</td></tr>
+</table>
+<p class="note">První číslo je průměrný denní výnos v %, druhé je prostý součet denních % (ne složené úročení). Strategie byla často mimo trh (zhruba 44–62 % dní podle fondu/varianty).</p>
+
+<h2>4. Proč „vždy držet" v těchto testech vycházelo lépe</h2>
+<p>Na našich jednoduchých pravidlech (pohlcení, okna, přepínání indikátorů, odrazové zóny) často vyšlo lépe „vždy v fondu". To neznamená, že držení je vždy nejlepší ve všech situacích. Znamená to, že:</p>
+<ul>
+<li><b>Timing má cenu</b>: když jsi mimo trh, můžeš vynechat velké růstové dny. Tady strategie trávila mimo trh velkou část času a vynechané dny nepřidaly hodnotu.</li>
+<li><b>Jednoduchý signál se snadno přeučí</b>: to, co vypadá jako „průměrný odraz" v minulosti, se nemusí opakovat stejným způsobem.</li>
+<li><b>Držení není zdarma</b>: i buy-and-hold má velké propady, dlouhá nudná období a závisí na fondu. Jiný fond, jiná měna, pákový produkt nebo jiný cíl může dopadnout jinak.</li>
+<li><b>Poplatky a daně chybí</b>: kdybychom přidali poplatky, skluz a daně, aktivní přepínání by typicky vycházelo ještě hůř.</li>
+</ul>
+<p>Investoři proto vymýšlí pravidla, protože chtějí řešit něco jiného než „nejvyšší průměr na jednom ETF za jedno období": omezení propadu, příjem, diverzifikaci, povinnosti, daňovou situaci, nebo pracovní hypotézu o trhu. Tohle všechno jsou jiné cíle než náš jednoduchý test. Náš test jen ukazuje, že náhodně vypadající numerický vzor bez pevné kontroly se snadno tváří jako hrana.</p>
+
+<h2>5. Zkouška</h2>
+<div class="quiz" data-src="#quiz-data"></div>
+<script type="application/json" id="quiz-data">[
+{"q":"Kdy se dokončený pokles započítá do prahu?","a":["Až v den, kdy se potvrdí odraz (cena přestane klesat).","Hned první den poklesu.","Až na konci roku.","Nikdy, počítá se jen aktuální pokles."],"c":0,"why":"Dokončený pohyb potřebuje potvrzený obrat; jinak bys měnil historii podle toho, jak pokles dopadne."},
+{"q":"Co znamená signál 0 v této strategii?","a":["Jsi mimo trh / v hotovosti, držíš dokud nepřijde nákupní signál.","Prodáváš na dluh.","Snižuješ pozici na polovinu.","Ignoruješ data."],"c":0,"why":"V téhle jednoduché verzi prodej znamená hotovost, ne short; držení pokračuje do opačného signálu."},
+{"q":"Proč nestačí, že GLD median v ≥2023 vypadal blíž benchmarku?","a":["Pořád ho neporazil, byl často mimo trh a je to jeden fond/jedno období/jedna definice.","Protože zlato není aktivum.","Protože medián je vždy špatný.","Protože suma je vždy důležitější než průměr."],"c":0,"why":"Blíž neznamená hrana; navíc bez poplatků, na jednom období a jedné definici nejde o pravidlo."},
+{"q":"Proč „vždy držet“ v našich testech neznamená obecné investiční pravidlo?","a":["Testovali jsme jednoduchá pravidla na vybraných fondech/obdobích; neřešili propad, poplatky, daně, cíle ani jiné trhy.","Protože držení akcií je vždy špatné.","Protože testy bez poplatků jsou zakázané.","Protože benchmark se nesmí používat."],"c":0,"why":"Výsledek je podmíněný: konkrétní strategie, konkrétní data, konkrétní metrika. Jiný cíl nebo omezení může vést k jinému postupu."}
+]</script>
+<script src="../assets/quiz.js"></script>
+
+<h2>6. Úkol</h2>
+<ul>
+<li>Spusť <code>python code/30_odraz.py</code> a <code>python code/test_odraz.py</code>.</li>
+<li>Zkus v kódu změnit <code>okno=60</code> na jiné okno, nebo přidej další fond a porovnej s „vždy v fondu".</li>
+<li>Když uvidíš lepší výsledek, zeptej se: je to v neviděné části? kolik dní bylo mimo trh? kolik obchodů by to znamenalo? jsou v tom poplatky?</li>
+</ul>
+<footer>Jsem tvůj učitel – výsledek testu není rada. Lepší otázka než „funguje to?" je „za jakých podmínek a proti čemu to porovnávám?".</footer>
+</main></body></html>
