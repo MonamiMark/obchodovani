@@ -50,6 +50,8 @@ python code/krizeni_prumeru.py    # SMA 20/50 na AAPL po stažení dat příkaze
 python code/vyhled_maloobchod.py # reakce WMT a TGT po změně ročního výhledu, benchmark XRT
 python code/mesicni_vyber_spy.py --stahni # měsíční výběr z pravidel s možností držet SPY
 python code/navrat_k_maximu.py --stahni # nákup sektorů v propadu a prodej při novém maximu
+python code/vklady.py             # pravidelné vklady s brzdou nad 50letým trendem (^GSPC, SPY, TB3MS)
+python code/test_vklady.py        # kontrola prahů, rezervy a uvolnění na malé tabulce
 ```
 
 Bez aktivace můžeš použít přímo `code/.venv/bin/python` (mac) nebo `code\.venv\Scripts\python` (Windows).

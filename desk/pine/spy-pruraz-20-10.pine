@@ -1,0 +1,19 @@
+//@version=6
+strategy("SPY — průraz maxima 20 a minima 10", overlay=true, pyramiding=1, process_orders_on_close=true, commission_type=strategy.commission.percent, commission_value=0.1, default_qty_type=strategy.percent_of_equity, default_qty_value=100,
+  initial_capital=10000,
+  margin_long=100,
+  margin_short=100,
+  currency=currency.USD)
+
+// Signál patří k včerejšímu závěru. Prahy používají jen seance před ním.
+horni = ta.highest(high[2], 20)
+dolni = ta.lowest(low[2], 10)
+nakup = close[1] > horni
+prodej = close[1] < dolni
+
+// Pokyn provádíme na dnešním závěru, od první hodnocené seance.
+if time >= 1672756200000
+    if nakup and strategy.position_size == 0
+        strategy.entry("Long", strategy.long)
+    if prodej and strategy.position_size > 0
+        strategy.close("Long")

@@ -1,0 +1,16 @@
+//@version=6
+strategy("AAPL SMA 20/50", overlay=true, pyramiding=0, process_orders_on_close=false,
+     commission_type=strategy.commission.percent, commission_value=0.1,
+     default_qty_type=strategy.percent_of_equity, default_qty_value=100)
+
+rychly = ta.sma(close, 20)
+pomaly = ta.sma(close, 50)
+nakup = ta.crossover(rychly, pomaly)
+prodej = ta.crossunder(rychly, pomaly)
+
+// Nejdřívější signál je ze závěru před prvním hodnoceným otevřením.
+if time >= 1672410600000
+    if nakup and strategy.position_size == 0
+        strategy.entry("Long", strategy.long)
+    if prodej and strategy.position_size > 0
+        strategy.close("Long")

@@ -1,0 +1,39 @@
+//@version=6
+strategy("SPY — průraz otevíracího rozpětí 15 min", overlay=true, pyramiding=1, process_orders_on_close=true, commission_type=strategy.commission.percent, commission_value=0.1, default_qty_type=strategy.percent_of_equity, default_qty_value=100,
+  initial_capital=10000,
+  margin_long=100,
+  margin_short=100,
+  currency=currency.USD)
+
+// Pouze období s pevným posunem EDT (UTC−4) a celými obchodními seancemi.
+utc = time % 86400000
+novyDen = na(time[1]) or time - utc != time[1] - utc[1]
+var float horni = na
+var float dolni = na
+var int pocet = 0
+var bool obchodovano = false
+if novyDen
+    horni := na
+    dolni := na
+    pocet := 0
+    obchodovano := false
+
+if utc >= 48600000 and utc < 49500000
+    horni := na(horni) ? high : math.max(horni, high)
+    dolni := na(dolni) ? low : math.min(dolni, low)
+    pocet += 1
+
+okno = time >= 1783344600000 and time <= 1793390100000
+vOkneSignalu = utc >= 49500000 and utc <= 56700000
+signal = okno and vOkneSignalu and pocet == 3 and close[1] >= dolni and close[1] <= horni and close > horni
+
+// Potvrzení na předchozí pětiminutové svíčce, plnění na závěru této.
+if okno and signal[1] and time - time[1] == 300000 and not obchodovano and strategy.position_size == 0
+    riziko = close[1] - dolni
+    strategy.entry("Long", strategy.long)
+    strategy.exit("Stop/cíl", from_entry="Long", stop=dolni, limit=close[1] + 2.0 * riziko)
+    obchodovano := true
+
+// Svíčka začínající v 15:55 ET končí při uzavření burzy v 16:00 ET.
+if okno and utc == 71700000 and strategy.position_size > 0
+    strategy.close("Long")

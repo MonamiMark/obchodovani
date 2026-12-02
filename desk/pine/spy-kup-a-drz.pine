@@ -1,0 +1,11 @@
+//@version=6
+strategy("SPY kup a drž", overlay=true, process_orders_on_close=true, commission_type=strategy.commission.percent, commission_value=0.1, default_qty_type=strategy.percent_of_equity, default_qty_value=100,
+  initial_capital=10000,
+  margin_long=100,
+  margin_short=100,
+  pyramiding=1,
+  currency=currency.USD)
+
+// První hodnocená denní svíčka 3. 1. 2023.
+if time == 1672756200000
+    strategy.entry("Long", strategy.long)
